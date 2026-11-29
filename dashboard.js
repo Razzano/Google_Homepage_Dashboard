@@ -231,7 +231,7 @@
       if ($id('brightnessContainer')) { apply(); return; }
       const container = $el('div', { id: 'brightnessContainer' },
         $el('span', {
-          id: 'brightnessGrip', title: 'Drag to move', textContent: '⣿',
+          id: 'brightnessGrip', title: 'Drag to move', textContent: '✊',
           //ondblclick: () => {
             //['position', 'left', 'top', 'transform'].forEach(p => container.style[p] = '');
             //container.classList.remove('dragged');
@@ -2174,7 +2174,7 @@
 
   const applyDateTime = () => {
     const dtContainer = $el('div', { id: 'dateTimeContainer' });
-    const gripper = $el('span', { id: 'dateTimeGrip', title: 'Drag to move', textContent: '⣿'}); //'⋮⋮'
+    const gripper = $el('span', { id: 'dateTimeGrip', title: 'Drag to move', textContent: '✊'});
     const digCalBtn = $el('button', { id: 'digCalBtn', title: localizedTitle.digCalBtnTitle, onclick: dateTimeToggle });
     const dateTime = $el('span', { id: 'dateTime', title: localizedTitle.dateTimeTitle, onclick: dateTimeToggleSeconds });
     dtContainer.append(gripper, dateTime);
@@ -2239,7 +2239,7 @@
       $id('panel32Img').src = hidden ? ICONS.nopanel32 : ICONS.panel32;
     };
     const grip = $el('span', {
-      id: 'scalerGrip', title: 'Drag to move', textContent: '⣿', //'⋮⋮',
+      id: 'scalerGrip', title: 'Drag to move', textContent: '✊',
     });
     const analogClockBtn = $el('button', {
       id: 'analogClockBtn', className: 'toggler analog-clock-btn', title: CLOCK_BTN_TIP,
@@ -2318,7 +2318,7 @@
   const viewCnt = () => {
     const viewContainers = $el('div', { id: 'viewContainersDiv' },
       $el('span', {
-        id: 'viewGrip', title: 'Drag to move', textContent: '⣿', //'⋮⋮',
+        id: 'viewGrip', title: 'Drag to move', textContent: '✊',
       }),
       $el('img', {
         id: 'viewContainersImg',
