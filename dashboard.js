@@ -324,10 +324,10 @@
         height: 32px;
       }
       ${STRING_HTML.search} #brightnessContainer > svg#brightnessPlus {
-        margin-left: 6px;
+        margin-left: 4px;
       }
       ${STRING_HTML.search} #brightnessContainer > svg#brightnessMinus {
-        margin-right: 6px;
+        margin-right: 4px;
       }
       ${STRING_HTML.search} #brightnessBtn {
         font-size: 16px;
