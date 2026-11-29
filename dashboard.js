@@ -1339,6 +1339,9 @@
       user-select: none;
       z-index: 999998;
     }
+    #dateTimeContainer[hidden] {
+      display: none;
+    }
     #dateTimeGrip {
       color: #fff;
       cursor: move;
@@ -2151,12 +2154,11 @@
   const startDigitalClock = () => {
     clearInterval(State.digital.interval);
     State.digital.interval = null;
-    const digitalClock = $id('dateTime');
-    const dtPref = Settings.get('dateTimeView', false);
-    if (!dtPref || digitalClock.hidden) {
-      digitalClock.hidden = !dtPref;
-      return;
-    }
+    const container = $id('dateTimeContainer');
+    if (!container) return;
+    const visible = Settings.get('dateTimeView', false);
+    container.hidden = !visible;
+    if (!visible) return;
     const delay = Settings.get('secondsView', false) ? _SECOND_MS : _SECONDS_MS;
     State.digital.interval = setInterval(updateDigitalClock, delay);
     updateDigitalClock();
@@ -2165,19 +2167,10 @@
   const dateTimeToggle = (e) => {
     if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
-    //const digitalClock = $id('dateTime');
-    const digitalClock = $id('dateTimeContainer');
-    const calImg = $id('calendar32Img');
-    digitalClock.hidden = !digitalClock.hidden;
-    Settings.set('dateTimeView', !digitalClock.hidden);
-    if (digitalClock.hidden) {
-      clearInterval(State.digital.interval);
-      State.digital.interval = null;
-      calImg.src = ICONS.nocalendar32;
-    } else {
-      calImg.src = ICONS.calendar32;
-      startDigitalClock();
-    }
+    const show = !Settings.get('dateTimeView', false);
+    Settings.set('dateTimeView', show);
+    $id('calendar32Img').src = show ? ICONS.calendar32 : ICONS.nocalendar32;
+    startDigitalClock();
   };
 
   const dateTimeToggleSeconds = (e) => {
@@ -2192,7 +2185,7 @@
     const gripper = $el('span', { id: 'dateTimeGrip', title: 'Drag to move', textContent: '⣿'}); //'⋮⋮'
     const digCalBtn = $el('button', { id: 'digCalBtn', title: localizedTitle.digCalBtnTitle, onclick: dateTimeToggle });
     const dateTime = $el('span', { id: 'dateTime', title: localizedTitle.dateTimeTitle, onclick: dateTimeToggleSeconds });
-    dtContainer.append(gripper, digCalBtn, dateTime);
+    dtContainer.append(gripper, dateTime);
     BODY.prepend(dtContainer);
     makeDraggable(dtContainer, 'dtContainer', '#dateTimeGrip');
     restorePosition(dtContainer, 'dtContainer');
