@@ -187,7 +187,6 @@
       Settings.set(storageKey + '_top', elmnt.style.top);
       Settings.set(storageKey + '_left', elmnt.style.left);
     };
-    //elmnt.style.cursor = 'move';
     elmnt.style.userSelect = 'none';
     elmnt.addEventListener('mousedown', dragMouseDown);
   };
@@ -231,15 +230,14 @@
     const build = (form) => {
       if ($id('brightnessContainer')) { apply(); return; }
       const container = $el('div', { id: 'brightnessContainer' },
-        // Grip for dragging option
         $el('span', {
-          id: 'brightnessGrip', title: 'Drag to move', textContent: '⣿', //'⋮⋮',
-          /*ondblclick: () => {
-            ['position', 'left', 'top', 'transform'].forEach(p => container.style[p] = '');
-            container.classList.remove('dragged');
-            Settings.set('brightnessContainer_top', null);
-            Settings.set('brightnessContainer_left', null);
-          },*/
+          id: 'brightnessGrip', title: 'Drag to move', textContent: '⣿',
+          //ondblclick: () => {
+            //['position', 'left', 'top', 'transform'].forEach(p => container.style[p] = '');
+            //container.classList.remove('dragged');
+            //Settings.set('brightnessContainer_top', null);
+            //Settings.set('brightnessContainer_left', null);
+          //},
         }),
         $el('svg', {
           id: 'brightnessPlus', class: 'button', title: 'Background Brighter by 5%', viewBox: '0 0 16 16',
@@ -1456,13 +1454,11 @@
           (document.body && getComputedStyle(document.body).backgroundColor === 'rgb(32, 33, 36)')
         );
       };
-
       const forceClick = (el) => {
         el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
         el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
         el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       };
-
       const tryForceDark = () => {
         if (isAlreadyDark()) return true;
         let el = document.querySelector('#YUIDDb [jsaction*="ok5gFc"]')
@@ -1480,7 +1476,6 @@
         }
         return false;
       };
-
       let attempts = 0;
       let observer = null;
       const stop = () => {
@@ -1491,7 +1486,6 @@
         attempts++;
         if (tryForceDark() || attempts >= MAX_ATTEMPTS) stop();
       }, INTERVAL_MS);
-
       observer = new MutationObserver(() => {
         if (isAlreadyDark()) { stop(); return; }
         if (!document.querySelector('#YUIDDb')) return;
@@ -2195,14 +2189,12 @@
 
   const applyControlContainer = () => {
     const controlContainer = $el('div', { id: 'controlContainer' });
-
     const currentSite = WALLPAPER_SITES.find(site => site.host === Settings.get('wallpaperHost', 'github')) ?? WALLPAPER_SITES[0];
     if (Settings.get('wallpaperHost') !== currentSite.host) Settings.set('wallpaperHost', currentSite.host);
     const hostImg = $el('img', { id: 'hostImg', src: currentSite.icon, title: localizedTitle[currentSite.titleKey] });
     const hostToggler = $el('button', {
       id: 'hostToggler', className: 'toggler host-toggler', onclick: toggleWallpaperHost,
     }, hostImg);
-
     const toggleImg = $el('img', { id: 'toggleImg', src: ICONS.hand32 });
     const wallpaperToggler = $el('button', {
       id: 'wallpaperToggler', className: 'toggler wallpaper-toggler', onclick: wallpaperToggleHandler,
@@ -2232,7 +2224,6 @@
       id: 'downLogo', className: 'button logo', textContent: localizedString.downLogoText,
       title: localizedTitle.changeLogoTitle, onclick: e => logoClick(e.target.id),
     });
-
     // ---- scaler container ----
     const scalerContainer = $el('div', { id: 'scalerContainer' });
     let currentPercent = clampPercent(Settings.get('clockSizePercent', 100));
@@ -2242,14 +2233,11 @@
       percentageDisplay.value = String(currentPercent);
       Settings.set('clockSizePercent', currentPercent);
     };
-
     const toggleControls = () => {
       const hidden = $id('controlsGroup').classList.toggle('hidden');
       Settings.set('controlsPanel', !hidden);
       $id('panel32Img').src = hidden ? ICONS.nopanel32 : ICONS.panel32;
     };
-
-    // Grip for dragging
     const grip = $el('span', {
       id: 'scalerGrip', title: 'Drag to move', textContent: '⣿', //'⋮⋮',
     });
@@ -2259,7 +2247,6 @@
     }, $el('img', {
       id: 'clock32Img', className: 'image', src: Settings.get('analogClock', true) ? ICONS.clock32 : ICONS.noclock32,
     }));
-
     const sunImg = $el('button', {
       id: 'opacityToggler', className: 'toggler',
       title: 'Analog Clock and Logo Opacity\n• Left-click: Opacity 1\n• Shift + Left-click: Increase Opacity ' +
@@ -2341,9 +2328,7 @@
       })
     );
     BODY.prepend(viewContainers);
-    //makeDraggable(viewContainers, 'viewContainersDiv');
-    //restorePosition(viewContainers, 'viewContainersDiv');
-    makeDraggable(viewContainers, 'viewContainer', '#viewGrip'); // Grip for dragging option
+    makeDraggable(viewContainers, 'viewContainer', '#viewGrip');
     restorePosition(viewContainers, 'viewContainer');
   };
 
