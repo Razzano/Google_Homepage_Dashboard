@@ -300,7 +300,7 @@
         align-items: center;
         background: #363840;
         border-radius: 24px;
-        display: inline-flex;
+        display: flex;
         height: 50px;
         left: 0px;
         top: 0px;
@@ -319,7 +319,6 @@
         padding: 8px;
         stroke: #000;
         text-align: center;
-        user-select: none;
         width: 18px;
       }
       ${STRING_HTML.search} #brightnessContainer > #brightnessBtn {
@@ -345,15 +344,14 @@
         fill: #000;
       }
       ${STRING_HTML.search} #brightnessGrip {
+        align-itmes: center;
         cursor: move;
-        display: inline-block;
         font-size: 16px;
-        height: 22px;
+        height: 21px;
         letter-spacing: -2px;
         margin-left: 4px;
         opacity: .6;
-        user-select: none;
-        width: 22px;
+        width: 21px;
       }
       ${STRING_HTML.search} #brightnessGrip:hover {
         opacity: 1;
@@ -834,6 +832,7 @@
       align-items: center;
       background: rgba(0 0 0 / .2);
       border-radius: 8px;
+      display: flex;
       height: 38px;
       left: 0px;
       padding: 0px 6px 0px 4px;
@@ -843,14 +842,11 @@
     }
     #viewGrip {
       cursor: move;
-      display: inline-block;
       font-size: 16px;
-      height: 22px;
+      height: 21px;
       margin-right: 8px;
       opacity: .6;
-      position: relative;
-      top: -11px;
-      width: 22px;
+      width: 21px;
     }
     #viewGrip:hover {
       opacity: 1;
@@ -1077,7 +1073,6 @@
       display: flex;
       height: 38px;
       justify-content: center;
-      user-select: none;
       width: 416px;
       margin: 0px auto;
       text-shadow: 2px 2px #000;
@@ -1217,25 +1212,21 @@
       border: none;
       border-radius: 8px;
       box-sizing: border-box;
+      display: flex;
       height: 38px;
       left: 0px;
       text-shadow: 1px 1px 2px #000;
       top: 0px;
-      user-select: none;
       width: auto;
       z-index: 999998;
     }
     #scalerGrip {
       cursor: move;
-      display: inline-block;
       font-size: 16px;
-      height: 22px;
+      height: 21px;
       margin: 0px 4px;
       opacity: .6;
-      position: relative;
-      top: -8px;
-      user-select: none;
-      width: 22px;
+      width: 21px;
     }
     #scalerGrip:hover {
       opacity: 1;
@@ -1245,7 +1236,6 @@
       width: auto;
     }
     #scalerContainer > .scaler-btn {
-      font-size: 18px;
       width: 26px;
     }
     #scalerInput {
@@ -1259,16 +1249,12 @@
       border: 1px solid #000;
       border-radius: 13px;
       color: #fff;
-      display: inline-flex;
       filter: drop-shadow(0px 0px 3px #000);
       font-size: 16px;
       font-weight: 700;
-      justify-content: center;
       margin: 0px 5px;
       opacity: .6;
-      position: relative;
       text-align: center;
-      top: -7px;
     }
     #scalerContainer > .toggler {
       border: none;
@@ -1330,6 +1316,7 @@
       background: rgba(0 0 0 / .2);
       border-radius: 8px;
       box-sizing: border-box;
+      display: flex;
       font-family: "Segoe UI", sans-serif;
       font-size: 18px;
       height: 38px;
@@ -1338,7 +1325,6 @@
       pointer-events: auto;
       position: fixed;
       top: 44px;
-      user-select: none;
       z-index: 999998;
     }
     #dateTimeContainer[hidden] {
@@ -1346,15 +1332,11 @@
     }
     #dateTimeGrip {
       cursor: move;
-      display: inline-block;
       font-size: 16px;
-      height: 22px;
+      height: 21px;
       margin-right: 8px;
       opacity: .6;
-      position: relative;
-      top: -1px;
-      user-select: none;
-      width: 22px;
+      width: 21px;
     }
     #dateTimeGrip:hover {
       opacity: 1;
@@ -1362,7 +1344,6 @@
     #dateTime {
       color: #FFF;
       text-shadow: 1px 1px 2px #000;
-      user-select: none;
     }
 
     /* ---------- LOGOS ---------- */
