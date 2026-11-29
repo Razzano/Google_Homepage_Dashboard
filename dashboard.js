@@ -324,7 +324,7 @@
         height: 32px;
       }
       ${STRING_HTML.search} #brightnessContainer > svg#brightnessPlus {
-        margin-left: 4px;
+        margin: 0px;
       }
       ${STRING_HTML.search} #brightnessContainer > svg#brightnessMinus {
         margin-right: 4px;
@@ -344,13 +344,14 @@
       }
       ${STRING_HTML.search} #brightnessGrip {
         cursor: move;
+        display: inline-block;
         font-size: 16px;
+        height: 22px;
         letter-spacing: -2px;
+        margin-left: 4px;
         opacity: .6;
-        padding-left: 4px;
-        position: relative;
-        top: -2px;
         user-select: none;
+        width: 22px;
       }
       ${STRING_HTML.search} #brightnessGrip:hover {
         opacity: 1;
@@ -840,11 +841,14 @@
     }
     #viewGrip {
       cursor: move;
+      display: inline-block;
       font-size: 16px;
+      height: 22px;
       margin-right: 8px;
       opacity: .6;
       position: relative;
       top: -11px;
+      width: 22px;
     }
     #viewGrip:hover {
       opacity: 1;
@@ -1221,12 +1225,15 @@
     }
     #scalerGrip {
       cursor: move;
+      display: inline-block;
       font-size: 16px;
+      height: 22px;
       margin: 0px 4px;
       opacity: .6;
       position: relative;
       top: -8px;
       user-select: none;
+      width: 22px;
     }
     #scalerGrip:hover {
       opacity: 1;
@@ -1337,12 +1344,15 @@
     }
     #dateTimeGrip {
       cursor: move;
+      display: inline-block;
       font-size: 16px;
+      height: 22px;
       margin-right: 8px;
       opacity: .6;
       position: relative;
       top: -1px;
       user-select: none;
+      width: 22px;
     }
     #dateTimeGrip:hover {
       opacity: 1;
