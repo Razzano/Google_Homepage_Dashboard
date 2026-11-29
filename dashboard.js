@@ -343,13 +343,13 @@
         fill: #000;
       }
       ${STRING_HTML.search} #brightnessGrip {
-        color: #fff;
         cursor: move;
         font-size: 16px;
         letter-spacing: -2px;
-        line-height: 1;
         opacity: .6;
-        padding: 0px 2px 0px 12px;
+        padding-left: 4px;
+        position: relative;
+        top: -2px;
         user-select: none;
       }
       ${STRING_HTML.search} #brightnessGrip:hover {
@@ -841,7 +841,6 @@
     #viewGrip {
       cursor: move;
       font-size: 16px;
-      line-height: 1;
       margin-right: 8px;
       opacity: .6;
       position: relative;
@@ -1221,10 +1220,8 @@
       z-index: 999998;
     }
     #scalerGrip {
-      color: #fff;
       cursor: move;
       font-size: 16px;
-      line-height: 1;
       margin: 0px 4px;
       opacity: .6;
       position: relative;
@@ -1339,14 +1336,12 @@
       display: none;
     }
     #dateTimeGrip {
-      color: #fff;
       cursor: move;
       font-size: 16px;
-      line-height: 1;
       margin-right: 8px;
       opacity: .6;
       position: relative;
-      top: -2px;
+      top: -1px;
       user-select: none;
     }
     #dateTimeGrip:hover {
