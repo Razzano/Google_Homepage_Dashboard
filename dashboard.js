@@ -290,9 +290,11 @@
       }
       ${STRING_HTML.search} #analogClockContainer {
         display: ${Settings.get('searchResultsClock', true) ? 'block' : 'none'} !important;
-        left: 1520px !important;
+        left: 23px !important;
         pointer-events: none;
+        position: fixed;
         text-shadow: none;
+        top: 104px;
       }
       ${STRING_HTML.search} #brightnessContainer {
         align-items: center;
@@ -864,9 +866,9 @@
 
     /* ---------- ANALOG CLOCK ---------- */
     #analogClockContainer {
-      left: 22px;
+      left: 23px;
       position: fixed;
-      top: 110px;
+      top: 104px;
     }
     #analogClockContainer .clock-elem {
       opacity: var(--analog-clock-opacity) !important;
@@ -2049,8 +2051,8 @@
 
     const rect = analogClockContainer.getBoundingClientRect();
     if (rect.right < 0 || rect.bottom < 0 || rect.left > window.innerWidth || rect.top > window.innerHeight) {
-      analogClockContainer.style.left = '16px';
-      analogClockContainer.style.top = '100px';
+      analogClockContainer.style.left = '23px';
+      analogClockContainer.style.top = '104px';
     }
 
     const update = () => {
