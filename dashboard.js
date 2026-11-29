@@ -835,7 +835,7 @@
       border-radius: 8px;
       height: 38px;
       left: 0px;
-      padding: 0px 4px;
+      padding: 0px 6px 0px 4px;
       position: fixed;
       top: 0px;
       z-index: 999999;
@@ -853,8 +853,6 @@
       opacity: 1;
     }
     #viewContainersImg {
-      background-color: rgba(0 0 0 / .2);
-      border-radius: 8px;
       cursor: pointer;
       margin-top: 3px;
       opacity: .7;
