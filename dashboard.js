@@ -344,14 +344,12 @@
         fill: #000;
       }
       ${STRING_HTML.search} #brightnessGrip {
-        align-itmes: center;
         cursor: move;
         font-size: 16px;
-        height: 21px;
-        letter-spacing: -2px;
+        height: 24px;
         margin-left: 4px;
         opacity: .6;
-        width: 21px;
+        width: 24px;
       }
       ${STRING_HTML.search} #brightnessGrip:hover {
         opacity: 1;
