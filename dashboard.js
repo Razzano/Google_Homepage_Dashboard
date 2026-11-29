@@ -349,7 +349,7 @@
         letter-spacing: -2px;
         line-height: 1;
         opacity: .6;
-        padding: 0px 2px 2px 12px;
+        padding: 0px 2px 0px 12px;
         user-select: none;
       }
       ${STRING_HTML.search} #brightnessGrip:hover {
@@ -845,7 +845,7 @@
       margin-right: 8px;
       opacity: .6;
       position: relative;
-      top: -12px;
+      top: -11px;
     }
     #viewGrip:hover {
       opacity: 1;
@@ -1228,7 +1228,7 @@
       margin: 0px 4px;
       opacity: .6;
       position: relative;
-      top: -9px;
+      top: -8px;
       user-select: none;
     }
     #scalerGrip:hover {
