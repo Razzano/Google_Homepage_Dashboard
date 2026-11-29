@@ -187,7 +187,7 @@
       Settings.set(storageKey + '_top', elmnt.style.top);
       Settings.set(storageKey + '_left', elmnt.style.left);
     };
-    elmnt.style.cursor = 'move';
+    //elmnt.style.cursor = 'move';
     elmnt.style.userSelect = 'none';
     elmnt.addEventListener('mousedown', dragMouseDown);
   };
@@ -233,13 +233,13 @@
       const container = $el('div', { id: 'brightnessContainer' },
         // Grip for dragging option
         $el('span', {
-          id: 'brightnessGrip', title: '• Drag to move\n• Double-click to reset position', textContent: '⣿', //'⋮⋮',
-          ondblclick: () => {
+          id: 'brightnessGrip', title: 'Drag to move', textContent: '⣿', //'⋮⋮',
+          /*ondblclick: () => {
             ['position', 'left', 'top', 'transform'].forEach(p => container.style[p] = '');
             container.classList.remove('dragged');
             Settings.set('brightnessContainer_top', null);
             Settings.set('brightnessContainer_left', null);
-          },
+          },*/
         }),
         $el('svg', {
           id: 'brightnessPlus', class: 'button', title: 'Background Brighter by 5%', viewBox: '0 0 16 16',
@@ -257,7 +257,6 @@
       );
       document.body.prepend(container);
       makeDraggable(container, 'brightnessContainer', '#brightnessGrip'); // Grip for dragging option
-      //makeDraggable(container, 'brightnessContainer', '#brightnessContainer');
       restorePosition(container, 'brightnessContainer');
       apply();
     };
@@ -767,13 +766,16 @@
     ${STRING_HTML.main} div.plsC5e.RqyYHe center > input.gNO89b {
       margin-left: -96px !important;
     }
+    ${STRING_HTML.main} body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center {
+      margin-top: 7px !important;
+    }
     ${STRING_HTML.main} div.g55egf.rWLVme > span > span {
       font-family: var(--qR8X0);
       font-optical-sizing: none;
       font-weight: var(--Oycjt);
       left: calc(27px + 50dvw) !important;
       position: absolute !important;
-      top: 457px !important;
+      top: 464px !important;
     }
     ${STRING_HTML.main} #toggleLinksInNewTabBtn {
       background: rgba(0 0 0 / .2);
@@ -798,7 +800,7 @@
     }
     ${STRING_HTML.main} div.plsC5e.RqyYHe.fLC3uf > div:nth-child(6) > div,
     ${STRING_HTML.main} #sI1XGe > div.naW5gc.mL3MVc.DYz2A {
-      z-index: 99999 !important;
+      z-index: 9999999 !important;
     }
     ${STRING_HTML.main} #sI1XGe > div.naW5gc.mL3MVc.DYz2A {
       position: relative !important;
@@ -809,10 +811,10 @@
       border-radius: 16px !important;
       padding: 16px !important;
     }
-    ${STRING_HTML.main} #viewContainersImg:hover,
-    ${STRING_HTML.main} #controlContainer:hover,
+    ${STRING_HTML.main} #viewContainersDiv:hover,
     ${STRING_HTML.main} #scalerContainer:hover,
-    ${STRING_HTML.main} #dateTime:hover,
+    ${STRING_HTML.main} #controlContainer:hover,
+    ${STRING_HTML.main} #dateTimeContainer:hover,
     ${STRING_HTML.main} #testingLocalePINInput,
     ${STRING_HTML.main} .testing-locale-pin-buttons button:hover,
     ${STRING_HTML.main} div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.RNNXgb:hover,
@@ -823,27 +825,39 @@
     ${STRING_HTML.main} g-popup > div.CcNe6e > div:hover {
       background: #22242A !important;
     }
-
+    ${STRING_HTML.main} #controlContainer:hover {
+      border-color: #666 !important;
+    }
     /* ---------- VIEW CONTAINERS ---------- */
     #viewContainersDiv {
       align-items: center;
+      background: rgba(0 0 0 / .2);
+      border-radius: 8px;
       height: 38px;
       left: 0px;
-      margin-left: -10px;
+      padding: 0px 4px;
       position: fixed;
-      padding-left: 10px;
-      padding-right: 10px;
       top: 0px;
-      z-index: 99999;
+      z-index: 999999;
+    }
+    #viewGrip {
+      cursor: move;
+      font-size: 16px;
+      line-height: 1;
+      margin-right: 8px;
+      opacity: .6;
+      position: relative;
+      top: -12px;
+    }
+    #viewGrip:hover {
+      opacity: 1;
     }
     #viewContainersImg {
       background-color: rgba(0 0 0 / .2);
       border-radius: 8px;
       cursor: pointer;
-      height: 32px;
-      padding: 3px 10px;
+      margin-top: 3px;
       opacity: .7;
-      width: 38px;
     }
     #viewContainersImg:hover {
       opacity: 1;
@@ -1054,22 +1068,18 @@
     }
     #controlContainer {
       align-items: center;
-      background: rgba(0 0 0 / .2);
-      border: none;
-      border-radius: 8px;
+      background: rgba(0 0 0 / .05);
+      border: 1px solid #303134;
+      border-radius: 6px !important;
+      box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
+      box-sizing: border-box;
       display: flex;
       height: 38px;
       justify-content: center;
-      left: 400px;
-      min-width: 380px;
-      padding: 0px 10px;
-      box-sizing: border-box;
-      pointer-events: auto;
-      position: fixed;
-      text-shadow: 1px 1px 2px #000;
-      top: 0px;
       user-select: none;
-      z-index: 2;
+      width: 416px;
+      margin: 0px auto;
+      text-shadow: 2px 2px #000;
     }
     #controlContainer.dragged {
       transform: none;
@@ -1207,15 +1217,26 @@
       border-radius: 8px;
       box-sizing: border-box;
       height: 38px;
-      left: 56px;
-      padding: 0px 6px;
-      pointer-events: auto;
-      position: fixed;
+      left: 0px;
       text-shadow: 1px 1px 2px #000;
       top: 0px;
       user-select: none;
       width: auto;
-      z-index: 2;
+      z-index: 999998;
+    }
+    #scalerGrip {
+      color: #fff;
+      cursor: move;
+      font-size: 16px;
+      line-height: 1;
+      margin: 0px 4px;
+      opacity: .6;
+      position: relative;
+      top: -9px;
+      user-select: none;
+    }
+    #scalerGrip:hover {
+      opacity: 1;
     }
     #scalerReset {
       padding: 2px 8px;
@@ -1252,7 +1273,7 @@
       outline: none;
       box-shadow: none;
       height: 32px;
-      margin: 0 5px;
+      margin: 0 4px;
       opacity: .6;
       pointer-events: all;
       position: relative;
@@ -1296,47 +1317,46 @@
     #digCalBtn {
       display: none;
     }
-    #dateTimeContainer {
-      align-items: center;
-      box-sizing: border-box;
-      display: flex;
-      font-family: "Segoe UI", sans-serif;
-      font-size: 18px;
-      left: 0px;
-      pointer-events: auto;
-      position: fixed;
-      top: 44px;
-      user-select: none;
-      z-index: 2;
-    }
     #dateTimeContainer.dragged {
       transform: none;
     }
     #dateTimeContainer > * {
       pointer-events: auto;
     }
-    #dateTime {
-      align-content: center;
+    #dateTimeContainer {
+      align-items: center;
       background: rgba(0 0 0 / .2);
-      border: none;
       border-radius: 8px;
-      box-shadow: none;
-      color: #FFF;
-      cursor: pointer;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 18px;
       height: 38px;
-      margin: 0px 8px;
+      left: 0px;
+      padding: 6px 4px;
       pointer-events: auto;
-      text-align: center;
+      position: fixed;
+      top: 44px;
+      user-select: none;
+      z-index: 999998;
+    }
+    #dateTimeGrip {
+      color: #fff;
+      cursor: move;
+      font-size: 16px;
+      line-height: 1;
+      margin-right: 8px;
+      opacity: .6;
+      position: relative;
+      top: -2px;
+      user-select: none;
+    }
+    #dateTimeGrip:hover {
+      opacity: 1;
+    }
+    #dateTime {
+      color: #FFF;
       text-shadow: 1px 1px 2px #000;
       user-select: none;
-      width: 406px;
-    }
-    #dateTime[hidden] {
-      background: none;
-      border: none;
-      display: none;
-      padding: 0px;
-      width: 0px;
     }
 
     /* ---------- LOGOS ---------- */
@@ -2145,7 +2165,8 @@
   const dateTimeToggle = (e) => {
     if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
-    const digitalClock = $id('dateTime');
+    //const digitalClock = $id('dateTime');
+    const digitalClock = $id('dateTimeContainer');
     const calImg = $id('calendar32Img');
     digitalClock.hidden = !digitalClock.hidden;
     Settings.set('dateTimeView', !digitalClock.hidden);
@@ -2168,11 +2189,12 @@
 
   const applyDateTime = () => {
     const dtContainer = $el('div', { id: 'dateTimeContainer' });
+    const gripper = $el('span', { id: 'dateTimeGrip', title: 'Drag to move', textContent: '⣿'}); //'⋮⋮'
     const digCalBtn = $el('button', { id: 'digCalBtn', title: localizedTitle.digCalBtnTitle, onclick: dateTimeToggle });
     const dateTime = $el('span', { id: 'dateTime', title: localizedTitle.dateTimeTitle, onclick: dateTimeToggleSeconds });
-    dtContainer.append(digCalBtn, dateTime);
+    dtContainer.append(gripper, digCalBtn, dateTime);
     BODY.prepend(dtContainer);
-    makeDraggable(dtContainer, 'dtContainer');
+    makeDraggable(dtContainer, 'dtContainer', '#dateTimeGrip');
     restorePosition(dtContainer, 'dtContainer');
   };
 
@@ -2236,6 +2258,10 @@
       $id('panel32Img').src = hidden ? ICONS.nopanel32 : ICONS.panel32;
     };
 
+    // Grip for dragging
+    const grip = $el('span', {
+      id: 'scalerGrip', title: 'Drag to move', textContent: '⣿', //'⋮⋮',
+    });
     const analogClockBtn = $el('button', {
       id: 'analogClockBtn', className: 'toggler analog-clock-btn', title: CLOCK_BTN_TIP,
       onclick: (e) => toggleAnalogClock(e),
@@ -2284,16 +2310,14 @@
       id: 'calendar32Img', className: 'image',
       src: Settings.get('dateTimeView', false) ? ICONS.calendar32 : ICONS.nocalendar32,
     }));
-
     setClockPercentage(currentPercent);
     controlContainer.append(hostToggler, wallpaperToggler, buttonThemer, inputThemer, downThemer, spacer1, buttonLogo, inputLogo, downLogo);
-    scalerContainer.append(analogClockBtn, sunImg, panelToggler, scalerReset, scalerMinus, percentageDisplay, scalerPlus, digitalCalBtn);
-    BODY.prepend(controlContainer);
+    scalerContainer.append(grip,analogClockBtn, sunImg, panelToggler, scalerReset, scalerMinus, percentageDisplay, scalerPlus, digitalCalBtn);
     BODY.prepend(scalerContainer);
-    makeDraggable(controlContainer, 'controlContainer');
-    restorePosition(controlContainer, 'controlContainer');
-    makeDraggable(scalerContainer, 'scalerContainer');
+    makeDraggable(scalerContainer, 'scalerContainer', '#scalerGrip');
     restorePosition(scalerContainer, 'scalerContainer');
+    const aCnt = document.querySelector('body > div.plsC5e.RqyYHe > div.acUsEb.gwogMd');
+    aCnt.append(controlContainer);
   };
 
 // =====================================================================================
@@ -2311,11 +2335,13 @@
     const hidden = !Settings.get('viewControls', true);
     Settings.set('viewControls', hidden);
     $id('scalerContainer').classList.toggle('hidden', hidden);
-    $id('controlContainer').classList.toggle('hidden', hidden);
   };
 
   const viewCnt = () => {
     const viewContainers = $el('div', { id: 'viewContainersDiv' },
+      $el('span', {
+        id: 'viewGrip', title: 'Drag to move', textContent: '⣿', //'⋮⋮',
+      }),
       $el('img', {
         id: 'viewContainersImg',
         src: VIEW_IMAGES[viewImage].src,
@@ -2324,8 +2350,10 @@
       })
     );
     BODY.prepend(viewContainers);
-    makeDraggable(viewContainers, 'viewContainersDiv');
-    restorePosition(viewContainers, 'viewContainersDiv');
+    //makeDraggable(viewContainers, 'viewContainersDiv');
+    //restorePosition(viewContainers, 'viewContainersDiv');
+    makeDraggable(viewContainers, 'viewContainer', '#viewGrip'); // Grip for dragging option
+    restorePosition(viewContainers, 'viewContainer');
   };
 
 // =====================================================================================
@@ -2352,7 +2380,6 @@
     setClockOpacity(Settings.get('analogClockOpacity', ANALOG_CLOCK_OPACITY_DEFAULT));
     const containersHidden = Settings.get('viewControls', true);
     $id('scalerContainer').classList.toggle('hidden', containersHidden);
-    $id('controlContainer').classList.toggle('hidden', containersHidden);
   };
 
 // =====================================================================================
