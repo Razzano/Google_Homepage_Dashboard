@@ -346,6 +346,7 @@
       ${STRING_HTML.search} #brightnessGrip {
         color: transparent;
         cursor: move;
+        font-size: 13px;
         margin-left: 8px;
         opacity: .6;
         text-shadow: 0 0 0 white !important;
@@ -830,6 +831,7 @@
       align-items: center;
       background: rgba(0 0 0 / .2);
       border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
       display: flex;
       height: 38px;
       left: 0px;
@@ -841,7 +843,7 @@
     .grip {
       color: transparent;
       cursor: move;
-      font-size: 16px;
+      font-size: 13px;
       opacity: .6;
       padding: 0px 4px;
       text-shadow: 0 0 0 #fff;
@@ -1207,6 +1209,7 @@
       background: rgba(0 0 0 / .2);
       border: none;
       border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
       box-sizing: border-box;
       display: flex;
       height: 38px;
@@ -1295,6 +1298,7 @@
       align-items: center;
       background: rgba(0 0 0 / .2);
       border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
       box-sizing: border-box;
       display: flex;
       font-family: "Segoe UI", sans-serif;
