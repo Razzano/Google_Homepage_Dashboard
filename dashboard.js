@@ -1254,6 +1254,9 @@
       pointer-events: none;
       position: relative;
     }
+    #scalerContainer > #analogClockBtn {
+      margin-left: 0px;
+    }
     #scalerContainer > .scaler:hover,
     #scalerContainer > .scaler-inp:focus-within {
       background: rgba(255 255 255 / .9);
