@@ -842,9 +842,10 @@
       color: transparent;
       cursor: move;
       font-size: 16px;
-      margin: 0px 8px;
       opacity: .6;
+      padding: 0px 4px;
       text-shadow: 0 0 0 #fff;
+      width: 16px;
     }
     .grip:hover {
       opacity: 1;
