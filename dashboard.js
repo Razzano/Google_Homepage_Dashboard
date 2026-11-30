@@ -1240,10 +1240,12 @@
       background: rgba(255 255 255 / .1);
       border: 1px solid #000;
       border-radius: 13px;
+      box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
       color: #fff;
       filter: drop-shadow(0px 0px 3px #000);
       font-size: 16px;
-      margin: 0px;
+      height: 26px;
+      margin: 0px  2px;
       opacity: .6;
       text-align: center;
     }
