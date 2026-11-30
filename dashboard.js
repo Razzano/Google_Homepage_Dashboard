@@ -1049,9 +1049,10 @@
       opacity: 1;
     }
     /* ---------- CONTROL CONTAINER ---------- */
+    #scalerContainer .disabled,
     #controlContainer .disabled {
       cursor: default;
-      opacity: 0.3;
+      opacity: 0.3 !important;
       pointer-events: none;
     }
     #controlContainer ::-webkit-inner-spin-button,
