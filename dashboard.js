@@ -777,7 +777,7 @@
       opacity: 1 !important;
     }
     ${STRING_HTML.main} body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center {
-      margin-top: 7px !important;
+      margin: 7px 0px 0px 96px !important;
     }
     /*
     ${STRING_HTML.main} div.g55egf.rWLVme > span > span {
