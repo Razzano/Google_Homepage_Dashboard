@@ -709,7 +709,11 @@
     ${STRING_HTML.main} g-popup > div.CcNe6e > div {
       border: 1px solid #303134 !important;
       border-radius: 8px !important;
+      opacity: .7 !important;
       padding: 8px 16px !important;
+    }
+    ${STRING_HTML.main} g-popup > div.CcNe6e > div:hover {
+      opacity: 1 !important;
     }
     ${STRING_HTML.main} #LS8OJ > div.k1zIA.rSk4se > svg {
       fill: #FFF !important;
