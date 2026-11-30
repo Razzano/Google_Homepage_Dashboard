@@ -708,7 +708,7 @@
     }
     ${STRING_HTML.main} g-popup > div.CcNe6e > div {
       border: 1px solid #303134 !important;
-      border-radius: 6px !important;
+      border-radius: 8px !important;
       padding: 8px 16px !important;
     }
     ${STRING_HTML.main} #LS8OJ > div.k1zIA.rSk4se > svg {
@@ -1066,7 +1066,7 @@
       align-items: center;
       background: rgba(0 0 0 / .05);
       border: 1px solid #303134;
-      border-radius: 6px !important;
+      border-radius: 8px !important;
       box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
       box-sizing: border-box;
       display: flex;
