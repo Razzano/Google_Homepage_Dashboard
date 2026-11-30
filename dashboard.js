@@ -304,7 +304,7 @@
         height: 50px;
         left: 0px;
         top: 0px;
-        width: auto;
+        width: fit-content;
         z-index: 99999;
       }
       ${STRING_HTML.search} #brightnessContainer > .button {
@@ -775,6 +775,7 @@
     ${STRING_HTML.main} body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center {
       margin-top: 7px !important;
     }
+    /*
     ${STRING_HTML.main} div.g55egf.rWLVme > span > span {
       font-family: var(--qR8X0);
       font-optical-sizing: none;
@@ -783,6 +784,7 @@
       position: absolute !important;
       top: 464px !important;
     }
+    */
     ${STRING_HTML.main} #toggleLinksInNewTabBtn {
       background: rgba(0 0 0 / .2);
       border: 1px solid #303134;
@@ -1080,7 +1082,7 @@
       display: flex;
       height: 38px;
       justify-content: center;
-      width: 400px;
+      width: fit-content;
       margin: 0px auto;
       text-shadow: 2px 2px #000;
     }
@@ -2334,16 +2336,17 @@
     updateWallpaperControls();
     applyDateTime();
     startDigitalClock();
-
     const showClock = Settings.get('analogClock', true);
     if (showClock) requestAnimationFrame(() => applyAnalogClock());
     $id('panelToggler').classList.toggle('disabled', !showClock);
     $qa('.scaler', $id('scalerContainer')).forEach(el => el.classList.toggle('disabled', !showClock));
-
     viewCnt();
     setClockOpacity(Settings.get('analogClockOpacity', ANALOG_CLOCK_OPACITY_DEFAULT));
     const containersHidden = Settings.get('viewControls', true);
     $id('scalerContainer').classList.toggle('hidden', containersHidden);
+    const settingsBtn = document.querySelector('div.g55egf.rWLVme > span > span');
+    const center = document.querySelector('body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center');
+    center.append(settingsBtn);
   };
 
 // =====================================================================================
