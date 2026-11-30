@@ -857,7 +857,6 @@
     #viewContainersImg:hover {
       opacity: 1;
     }
-
     /* ---------- ANALOG CLOCK ---------- */
     #analogClockContainer {
       left: 23px;
@@ -1037,7 +1036,6 @@
       stroke: rgba(255 255 255 / .85);
       stroke-width: .18;
     }
-
     /* ---------- CONTROLS GROUP ---------- */
     #analogClockContainer #controlsGroup {
       cursor: pointer;
@@ -1050,7 +1048,6 @@
     .controls-img {
       opacity: 1;
     }
-
     /* ---------- CONTROL CONTAINER ---------- */
     #controlContainer .disabled {
       cursor: default;
@@ -1198,7 +1195,6 @@
       filter: drop-shadow(0px 0px 3px #000);
       opacity: 1;
     }
-
     /* ---------- SCALER CONTAINER ---------- */
     #scalerContainer ::-webkit-inner-spin-button,
     #scalerContainer ::-webkit-outer-spin-button {
@@ -1237,10 +1233,8 @@
       width: 26px;
     }
     #scalerInput {
-      font-weight: 600;
-      height: 23px;
       padding: 0px;
-      width: auto;
+      width: 44px;
     }
     #scalerContainer > .scaler {
       background: rgba(255 255 255 / .1);
@@ -1249,8 +1243,7 @@
       color: #fff;
       filter: drop-shadow(0px 0px 3px #000);
       font-size: 16px;
-      font-weight: 700;
-      margin: 0px 5px;
+      margin: 0px;
       opacity: .6;
       text-align: center;
     }
@@ -1262,8 +1255,6 @@
       margin: 0 4px;
       opacity: .6;
       pointer-events: all;
-      position: relative;
-      top: 3px;
       width: 32px;
     }
     #scalerContainer > .toggler.disabled {
@@ -1286,19 +1277,13 @@
     }
     #opacityBadge {
       color: #000;
-      display: flex;
-      filter: brightness(3);
       font-family: "Segoe UI", sans-serif;
       font-size: 16px;
       font-weight: 600;
-      height: 24px;
-      justify-content: center;
-      left: 4px;
-      position: absolute;
-      top: 5px;
-      width: 24px;
+      margin-left: -1px;
+      position: relative;
+      top: -32px;
     }
-
     /* ---------- DATE/TIME CONTAINER ---------- */
     #digCalBtn {
       display: none;
@@ -1343,7 +1328,6 @@
       color: #FFF;
       text-shadow: 1px 1px 2px #000;
     }
-
     /* ---------- LOGOS ---------- */
     #logoGoogle {
       filter: drop-shadow(0 4px 12px rgba(0 0 0 / .3));
@@ -1355,7 +1339,6 @@
       right: auto;
       z-index: 99999;
     }
-
     /* ---------- DEVELOPER LOCALE TESTING ---------- */
     #testingLocalePINPopup {
       align-items: center;
@@ -2233,12 +2216,11 @@
     }, $el('img', {
       id: 'clock32Img', className: 'image', src: Settings.get('analogClock', true) ? ICONS.clock32 : ICONS.noclock32,
     }));
-    const sunImg = $el('button', {
+    const opacityToggler = $el('button', {
       id: 'opacityToggler', className: 'toggler',
-      title: 'Analog Clock and Logo Opacity\n• Left-click: Opacity 1\n• Shift + Left-click: Increase Opacity ' +
-             'by .05\n• Ctrl + Left-click: Decrease Opacity by .05\n• Shift + Ctrl + Left-click Opacity .5',
+      title: 'Analog Clock and Logo Opacity\n• Left-click: Opacity 1\n• Shift + Left-click: Increase Opacity by .05\n• Ctrl + Left-click: Decrease Opacity by .05\n• Shift + Ctrl + Left-click: Opacity .5',
       onclick: (e) => applyAnalogClockOpacity(e),
-    },
+      },
       $el('img', { id: 'sun32', className: 'image', src: ICONS.sun32 }),
       $el('span', { id: 'opacityBadge' })
     );
@@ -2276,7 +2258,7 @@
     }));
     setClockPercentage(currentPercent);
     controlContainer.append(hostToggler, wallpaperToggler, buttonThemer, inputThemer, downThemer, spacer1, buttonLogo, inputLogo, downLogo);
-    scalerContainer.append(grip,analogClockBtn, sunImg, panelToggler, scalerReset, scalerMinus, percentageDisplay, scalerPlus, digitalCalBtn);
+    scalerContainer.append(grip,analogClockBtn, opacityToggler, panelToggler, scalerReset, scalerMinus, percentageDisplay, scalerPlus, digitalCalBtn);
     BODY.prepend(scalerContainer);
     makeDraggable(scalerContainer, 'scalerContainer', '#scalerGrip');
     restorePosition(scalerContainer, 'scalerContainer');
