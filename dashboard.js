@@ -325,7 +325,7 @@
         height: 32px;
       }
       ${STRING_HTML.search} #brightnessContainer > svg#brightnessPlus {
-        margin: 0px;
+        margin-left: -2px
       }
       ${STRING_HTML.search} #brightnessContainer > svg#brightnessMinus {
         margin-right: 4px;
@@ -833,7 +833,7 @@
       display: flex;
       height: 38px;
       left: 0px;
-      padding: 0px 6px 0px 4px;
+      padding: 0px 6px 0px 0px;
       position: fixed;
       top: 0px;
       z-index: 999999;
@@ -842,9 +842,9 @@
       color: transparent;
       cursor: move;
       font-size: 16px;
-      margin-right: 8px;
+      margin: 0px 8px;
       opacity: .6;
-      text-shadow: 0 0 0 orange;
+      text-shadow: 0 0 0 #fff;
     }
     .grip:hover {
       opacity: 1;
@@ -1296,7 +1296,7 @@
       font-size: 18px;
       height: 38px;
       left: 0px;
-      padding: 6px 4px;
+      padding: 6px 4px 6px 0px;
       pointer-events: auto;
       position: fixed;
       top: 44px;
