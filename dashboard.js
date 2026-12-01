@@ -766,7 +766,6 @@
       z-index: 99999;
     }
     ${STRING_HTML.main} div.plsC5e.RqyYHe center > input.gNO89b {
-      margin-left: -96px !important;
       opacity: .7 !important;
     }
     ${STRING_HTML.main} div.plsC5e.RqyYHe > div:nth-child(11) > div > div.g55egf.xQQEXb > div.g55egf.rWLVme > span > span > g-popup > div.CcNe6e > div {
@@ -777,7 +776,7 @@
       opacity: 1 !important;
     }
     ${STRING_HTML.main} body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center {
-      margin: 7px 0px 0px 96px !important;
+      margin-top: 7px !important;
     }
     /*
     ${STRING_HTML.main} div.g55egf.rWLVme > span > span {
