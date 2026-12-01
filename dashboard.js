@@ -870,7 +870,8 @@
       background: #22242A !important;
     }
     ${STRING_HTML.main} #scalerContainer:hover,
-    ${STRING_HTML.main} #controlContainer:hover {
+    ${STRING_HTML.main} #controlContainer:hover,
+    ${STRING_HTML.main} #dateTimeContainer:hover {
       border-color: #666 !important;
     }
     #controlContainer.locked {
@@ -1328,6 +1329,7 @@
     #dateTimeContainer {
       align-items: center;
       background: rgba(0 0 0 / .2);
+      border: 1px solid #303134;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
       box-sizing: border-box;
