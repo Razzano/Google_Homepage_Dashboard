@@ -2496,7 +2496,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'View Wallpaper/Logo options',
         SCALER_CONTAINER: 'View Analog Clock controls',
-        DRAG_CONTROL_CONTAINER: 'Allow dragging Wallpaper/Logo options',
+        DRAG_CONTROL_CONTAINER: 'Draggable Wallpaper/Logo options',
       },
       es: {
         amText: 'a. m.',
