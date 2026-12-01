@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.11
+// @version      2.8.12
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
@@ -36,6 +36,7 @@
   const DEFAULTS = {
     SCALER_CONTAINER: true,
     CONTROL_CONTAINER: true,
+    DRAG_CONTROL_CONTAINER: true,
   };
 
   const STRING_HTML = {
@@ -671,6 +672,7 @@
   const LABELS = {
     SCALER_CONTAINER: localizedString.SCALER_CONTAINER,
     CONTROL_CONTAINER: localizedString.CONTROL_CONTAINER,
+    DRAG_CONTROL_CONTAINER: localizedString.DRAG_CONTROL_CONTAINER,
   };
 
   const cfg = {};
@@ -812,7 +814,6 @@
     ${STRING_HTML.main} body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center {
       margin-top: 7px !important;
     }
-    /*
     ${STRING_HTML.main} div.g55egf.rWLVme > span > span {
       font-family: var(--qR8X0);
       font-optical-sizing: none;
@@ -821,7 +822,6 @@
       position: absolute !important;
       top: 464px !important;
     }
-    */
     ${STRING_HTML.main} #toggleLinksInNewTabBtn {
       background: rgba(0 0 0 / .2);
       border: 1px solid #303134;
@@ -872,6 +872,12 @@
     ${STRING_HTML.main} #scalerContainer:hover,
     ${STRING_HTML.main} #controlContainer:hover {
       border-color: #666 !important;
+    }
+    #controlContainer.locked {
+      left: 50%;
+      position: absolute; /* or fixed if you want it to stay put on scroll */
+      top: 536px;
+      transform: translateX(-50%);
     }
     /* ---------- VIEW CONTAINERS ---------- */
     .grip {
@@ -1254,7 +1260,6 @@
     }
     #scalerInput {
       padding: 0px;
-      /*width: 44px;*/
       width: 52px;
     }
     #scalerContainer > .scaler {
@@ -2312,7 +2317,22 @@
 // VIEW CONTAINERS (Section 6)
 // =====================================================================================
 
+  const applyControlDrag = () => {
+    const el = $id('controlContainer');
+    if (!el) return;
+    const draggable = cfg.DRAG_CONTROL_CONTAINER;
+    $id('controlGrip')?.classList.toggle('hidden', !draggable);
+    el.classList.toggle('locked', !draggable);
+    if (draggable) {
+      restorePosition(el, 'controlContainer');
+    } else {
+      ['position', 'left', 'top', 'transform'].forEach(p => el.style[p] = '');
+      el.classList.remove('dragged');
+    }
+  };
+
   function applySetting(key) {
+    if (key === 'DRAG_CONTROL_CONTAINER') { applyControlDrag(); return; }
     const ids = { SCALER_CONTAINER: 'scalerContainer', CONTROL_CONTAINER: 'controlContainer' };
     $id(ids[key])?.classList.toggle('hidden', !cfg[key]);
   }
@@ -2380,6 +2400,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'عرض خيارات الخلفية/الشعار',
         SCALER_CONTAINER: 'عرض عناصر تحكم الساعة التناظرية',
+        DRAG_CONTROL_CONTAINER: 'السماح بسحب خيارات الخلفية/الشعار',
       },
       bn: {
         amText: 'পূর্বাহ্ন',
@@ -2395,6 +2416,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'ওয়ালপেপার/লোগো অপশন দেখান',
         SCALER_CONTAINER: 'অ্যানালগ ঘড়ির নিয়ন্ত্রণ দেখান',
+        DRAG_CONTROL_CONTAINER: 'ওয়ালপেপার/লোগো অপশন টেনে সরানোর অনুমতি দিন',
       },
       cs: {
         amText: 'dop.',
@@ -2410,6 +2432,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Zobrazit možnosti tapety/loga',
         SCALER_CONTAINER: 'Zobrazit ovládání analogových hodin',
+        DRAG_CONTROL_CONTAINER: 'Povolit přesouvání možností tapety/loga',
       },
       da: {
         amText: 'AM',
@@ -2425,6 +2448,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Vis indstillinger for tapet/logo',
         SCALER_CONTAINER: 'Vis kontroller til det analoge ur',
+        DRAG_CONTROL_CONTAINER: 'Tillad flytning af indstillinger for tapet/logo',
       },
       de: {
         amText: 'AM',
@@ -2440,6 +2464,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Hintergrund-/Logo-Optionen anzeigen',
         SCALER_CONTAINER: 'Steuerelemente der Analoguhr anzeigen',
+        DRAG_CONTROL_CONTAINER: 'Verschieben der Hintergrund-/Logo-Optionen erlauben',
       },
       el: {
         amText: 'π.μ.',
@@ -2455,6 +2480,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Προβολή επιλογών ταπετσαρίας/λογότυπου',
         SCALER_CONTAINER: 'Προβολή στοιχείων ελέγχου αναλογικού ρολογιού',
+        DRAG_CONTROL_CONTAINER: 'Να επιτρέπεται η μετακίνηση επιλογών ταπετσαρίας/λογότυπου',
       },
       en: {
         amText: 'AM',
@@ -2470,6 +2496,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'View Wallpaper/Logo options',
         SCALER_CONTAINER: 'View Analog Clock controls',
+        DRAG_CONTROL_CONTAINER: 'Allow dragging Wallpaper/Logo options',
       },
       es: {
         amText: 'a. m.',
@@ -2485,6 +2512,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Ver opciones de fondo/logotipo',
         SCALER_CONTAINER: 'Ver controles del reloj analógico',
+        DRAG_CONTROL_CONTAINER: 'Permitir mover opciones de fondo/logotipo',
       },
       'es-MX': {
         buttonLogoText: 'Logotipo 🠉',
@@ -2503,6 +2531,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Näytä taustakuvan/logon asetukset',
         SCALER_CONTAINER: 'Näytä analogisen kellon säätimet',
+        DRAG_CONTROL_CONTAINER: 'Salli taustakuvan/logon asetusten siirtäminen',
       },
       fr: {
         amText: 'AM',
@@ -2518,11 +2547,13 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Afficher les options du fond d’écran/logo',
         SCALER_CONTAINER: 'Afficher les commandes de l’horloge analogique',
+        DRAG_CONTROL_CONTAINER: 'Autoriser le déplacement des options du fond d’écran/logo',
       },
       'fr-CA': {
         placeholderText: 'Recherche',
         CONTROL_CONTAINER: 'Afficher les options de fond d’écran/logo',
         SCALER_CONTAINER: 'Afficher les commandes de l’horloge analogique',
+        DRAG_CONTROL_CONTAINER: 'Autoriser le déplacement des options de fond d’écran/logo',
       },
       he: {
         amText: 'לפנה״צ',
@@ -2538,6 +2569,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'הצג אפשרויות טפט/לוגו',
         SCALER_CONTAINER: 'הצג פקדי שעון אנלוגי',
+        DRAG_CONTROL_CONTAINER: 'אפשר גרירה של אפשרויות טפט/לוגו',
       },
       hi: {
         amText: 'पूर्वाह्न',
@@ -2553,6 +2585,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'वॉलपेपर/लोगो विकल्प दिखाएँ',
         SCALER_CONTAINER: 'एनालॉग घड़ी नियंत्रण दिखाएँ',
+        DRAG_CONTROL_CONTAINER: 'वॉलपेपर/लोगो विकल्प खींचकर हिलाने दें',
       },
       hu: {
         amText: 'de.',
@@ -2568,6 +2601,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Háttérkép/logó beállításainak megjelenítése',
         SCALER_CONTAINER: 'Analóg óra vezérlőinek megjelenítése',
+        DRAG_CONTROL_CONTAINER: 'Háttérkép/logó beállításainak áthelyezése engedélyezése',
       },
       it: {
         amText: 'AM',
@@ -2583,6 +2617,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Mostra opzioni sfondo/logo',
         SCALER_CONTAINER: 'Mostra controlli orologio analogico',
+        DRAG_CONTROL_CONTAINER: 'Consenti spostamento opzioni sfondo/logo',
       },
       ja: {
         amText: '午前',
@@ -2598,6 +2633,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: '壁紙/ロゴのオプションを表示',
         SCALER_CONTAINER: 'アナログ時計のコントロールを表示',
+        DRAG_CONTROL_CONTAINER: '壁紙/ロゴのオプションのドラッグを許可',
       },
       ko: {
         amText: '오전',
@@ -2613,6 +2649,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: '배경화면/로고 옵션 보기',
         SCALER_CONTAINER: '아날로그 시계 컨트롤 보기',
+        DRAG_CONTROL_CONTAINER: '배경화면/로고 옵션 드래그 허용',
       },
       nl: {
         amText: 'AM',
@@ -2628,6 +2665,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Achtergrond-/logo-opties weergeven',
         SCALER_CONTAINER: 'Bediening analoge klok weergeven',
+        DRAG_CONTROL_CONTAINER: 'Verplaatsen van achtergrond-/logo-opties toestaan',
       },
       no: {
         amText: 'AM',
@@ -2643,6 +2681,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Vis alternativer for bakgrunn/logo',
         SCALER_CONTAINER: 'Vis kontroller for analog klokke',
+        DRAG_CONTROL_CONTAINER: 'Tillat flytting av alternativer for bakgrunn/logo',
       },
       pl: {
         amText: 'AM',
@@ -2658,6 +2697,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Pokaż opcje tapety/logo',
         SCALER_CONTAINER: 'Pokaż elementy sterujące zegara analogowego',
+        DRAG_CONTROL_CONTAINER: 'Zezwól na przeciąganie opcji tapety/logo',
       },
       pt: {
         amText: 'AM',
@@ -2673,6 +2713,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Exibir opções de papel de parede/logotipo',
         SCALER_CONTAINER: 'Exibir controles do relógio analógico',
+        DRAG_CONTROL_CONTAINER: 'Permitir arrastar opções de papel de parede/logotipo',
       },
       'pt-PT': {
         buttonLogoText: 'Logótipo 🠉',
@@ -2680,6 +2721,7 @@
         scalerBtnResetText: 'Repor',
         CONTROL_CONTAINER: 'Mostrar opções de fundo/logótipo',
         SCALER_CONTAINER: 'Mostrar controlos do relógio analógico',
+        DRAG_CONTROL_CONTAINER: 'Permitir arrastar as opções de fundo/logótipo',
       },
       ro: {
         amText: 'AM',
@@ -2695,6 +2737,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Afișează opțiunile pentru fundal/logo',
         SCALER_CONTAINER: 'Afișează comenzile ceasului analogic',
+        DRAG_CONTROL_CONTAINER: 'Permite mutarea opțiunilor pentru fundal/logo',
       },
       ru: {
         amText: 'ДП',
@@ -2710,6 +2753,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Показать параметры обоев/логотипа',
         SCALER_CONTAINER: 'Показать элементы управления аналоговыми часами',
+        DRAG_CONTROL_CONTAINER: 'Разрешить перемещение параметров обоев/логотипа',
       },
       sk: {
         amText: 'AM',
@@ -2725,6 +2769,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Zobraziť možnosti tapety/loga',
         SCALER_CONTAINER: 'Zobraziť ovládacie prvky analógových hodín',
+        DRAG_CONTROL_CONTAINER: 'Povoliť presúvanie možností tapety/loga',
       },
       sv: {
         amText: 'fm',
@@ -2740,11 +2785,12 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Visa alternativ för bakgrund/logotyp',
         SCALER_CONTAINER: 'Visa kontroller för analog klocka',
+        DRAG_CONTROL_CONTAINER: 'Tillåt flytt av alternativ för bakgrund/logotyp',
       },
       tr: {
         amText: 'ÖÖ',
         buttonLogoText: 'Logo 🠉',
-       buttonThemerText: 'Duvar kağıdı 🠉',
+        buttonThemerText: 'Duvar kağıdı 🠉',
         downLogoText: '🠋',
         downThemerText: '🠋',
         placeholderText: 'Ara',
@@ -2755,6 +2801,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Duvar kağıdı/logo seçeneklerini göster',
         SCALER_CONTAINER: 'Analog saat denetimlerini göster',
+        DRAG_CONTROL_CONTAINER: 'Duvar kağıdı/logo seçeneklerinin sürüklenmesine izin ver',
       },
       uk: {
         amText: 'ДП',
@@ -2770,6 +2817,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: 'Показати параметри шпалер/логотипа',
         SCALER_CONTAINER: 'Показати елементи керування аналоговим годинником',
+        DRAG_CONTROL_CONTAINER: 'Дозволити переміщення параметрів шпалер/логотипа',
       },
       zh: {
         amText: '上午',
@@ -2785,6 +2833,7 @@
         spacerXText: '|',
         CONTROL_CONTAINER: '显示壁纸/Logo 选项',
         SCALER_CONTAINER: '显示模拟时钟控件',
+        DRAG_CONTROL_CONTAINER: '允许拖动壁纸/Logo 选项',
       },
       'zh-TW': {
         buttonThemerText: '桌布 🠉',
@@ -2792,6 +2841,7 @@
         scalerBtnResetText: '重設',
         CONTROL_CONTAINER: '顯示桌布/Logo 選項',
         SCALER_CONTAINER: '顯示類比時鐘控制項',
+        DRAG_CONTROL_CONTAINER: '允許拖曳桌布/Logo 選項',
   } } }
 
   function TITLE_TRANSLATIONS() {
