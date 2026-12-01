@@ -847,6 +847,8 @@
     ${STRING_HTML.main} g-popup > div.CcNe6e > div:hover {
       background: #22242A !important;
     }
+    ${STRING_HTML.main} #viewContainersDiv:hover,
+    ${STRING_HTML.main} #scalerContainer:hover,
     ${STRING_HTML.main} #controlContainer:hover {
       border-color: #666 !important;
     }
@@ -854,6 +856,7 @@
     #viewContainersDiv {
       align-items: center;
       background: rgba(0 0 0 / .2);
+      border: 1px solid #303134;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
       display: flex;
@@ -1231,7 +1234,7 @@
     #scalerContainer {
       align-items: center;
       background: rgba(0 0 0 / .2);
-      border: none;
+      border: 1px solid #303134;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
       box-sizing: border-box;
@@ -2174,6 +2177,7 @@
     const controlContainer = $el('div', { id: 'controlContainer' });
     const currentSite = WALLPAPER_SITES.find(site => site.host === Settings.get('wallpaperHost', 'github')) ?? WALLPAPER_SITES[0];
     if (Settings.get('wallpaperHost') !== currentSite.host) Settings.set('wallpaperHost', currentSite.host);
+    const agrip = $el('span', { id: 'controlGrip', class: 'grip', title: 'Drag to move', textContent: '✥'})
     const hostImg = $el('img', { id: 'hostImg', src: currentSite.icon, title: localizedTitle[currentSite.titleKey] });
     const hostToggler = $el('button', {
       id: 'hostToggler', className: 'toggler host-toggler', onclick: toggleWallpaperHost,
@@ -2293,13 +2297,15 @@
       src: Settings.get('dateTimeView', false) ? ICONS.calendar32 : ICONS.nocalendar32,
     }));
     setClockPercentage(currentPercent);
-    controlContainer.append(hostToggler, wallpaperToggler, buttonThemer, inputThemer, downThemer, spacer1, buttonLogo, inputLogo, downLogo);
-    scalerContainer.append(grip,analogClockBtn, opacityToggler, panelToggler, scalerReset, scalerMinus, percentageDisplay, scalerPlus, digitalCalBtn);
-    BODY.prepend(scalerContainer);
-    makeDraggable(scalerContainer, 'scalerContainer', '#scalerGrip');
-    restorePosition(scalerContainer, 'scalerContainer');
+    controlContainer.append(agrip, hostToggler, wallpaperToggler, buttonThemer, inputThemer, downThemer, spacer1, buttonLogo, inputLogo, downLogo);
+    makeDraggable(controlContainer, 'controlContainer', '#controlGrip');
+    restorePosition(controlContainer, 'controlContainer');
     const aCnt = $q('body > div.plsC5e.RqyYHe > div.acUsEb.gwogMd');
     aCnt.append(controlContainer);
+    scalerContainer.append(grip,analogClockBtn, opacityToggler, panelToggler, scalerReset, scalerMinus, percentageDisplay, scalerPlus, digitalCalBtn);
+    makeDraggable(scalerContainer, 'scalerContainer', '#scalerGrip');
+    restorePosition(scalerContainer, 'scalerContainer');
+    BODY.prepend(scalerContainer);
   };
 
 // =====================================================================================
