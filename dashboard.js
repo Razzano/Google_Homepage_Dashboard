@@ -11,6 +11,7 @@
 // @grant        GM_addStyle
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_registerMenuCommand
 // @noframes
 // @downloadURL  https://update.greasyfork.org/scripts/593080/Google%20Homepage%20Dashboard.user.js
 // @updateURL    https://update.greasyfork.org/scripts/593080/Google%20Homepage%20Dashboard.meta.js
@@ -31,6 +32,11 @@
 (() => {
 
   'use strict';
+
+  const DEFAULTS = {
+    SCALER_CONTAINER: true,
+    CONTROL_CONTAINER: true,
+  };
 
   const STRING_HTML = {
     main: 'html[itemtype="http://schema.org/WebPage"]',
@@ -290,7 +296,6 @@
 
     GM_addStyle(`
       ${STRING_HTML.search} #logoGoogle,
-      ${STRING_HTML.search} #viewContainersDiv,
       ${STRING_HTML.search} #dateTimeContainer,
       ${STRING_HTML.search} #scalerContainer,
       ${STRING_HTML.search} #controlContainer {
@@ -663,12 +668,30 @@
   const titles = TITLE_TRANSLATIONS();
   const localizedTitle = { ...(titles.en ?? {}), ...(titles[LANG_SHORT] ?? {}), ...(titles[LANG_LONG] ?? {}) };
 
-  let viewImage = Settings.get('viewImg', 'red');
-
-  const VIEW_IMAGES = {
-    red: { next: 'green', src: ICONS.mask38G }, green: { next: 'blue', src: ICONS.mask38B }, blue: { next: 'yellow', src: ICONS.mask38Y },
-    yellow: { next: 'white', src: ICONS.mask38W }, white: { next: 'red', src: ICONS.mask38R },
+  const LABELS = {
+    SCALER_CONTAINER: localizedString.SCALER_CONTAINER,
+    CONTROL_CONTAINER: localizedString.CONTROL_CONTAINER,
   };
+
+  const cfg = {};
+
+  for (const key of Object.keys(DEFAULTS)) cfg[key] = Settings.get(key, DEFAULTS[key]);
+
+  const registerMenu = () => {
+    for (const key of Object.keys(DEFAULTS)) {
+      // ✅ ❌ 🟢 🔴
+      GM_registerMenuCommand(`${cfg[key] ? '🟢' : '🔴'} ${LABELS[key]}`,
+        () => {
+          cfg[key] = Settings.set(key, !cfg[key]);
+          applySetting(key);
+          registerMenu();
+        },
+        { id: key, autoClose: false }
+      );
+    }
+  };
+
+  registerMenu();
 
   const WALLPAPER_MODES = [
     { src: ICONS.hand32, key: 'wallpaperManualTitle' }, { src: ICONS.hourglass32, key: 'wallpaperHourlyTitle' },
@@ -833,7 +856,6 @@
       border-radius: 16px !important;
       padding: 16px !important;
     }
-    ${STRING_HTML.main} #viewContainersDiv:hover,
     ${STRING_HTML.main} #scalerContainer:hover,
     ${STRING_HTML.main} #controlContainer:hover,
     ${STRING_HTML.main} #dateTimeContainer:hover,
@@ -847,26 +869,11 @@
     ${STRING_HTML.main} g-popup > div.CcNe6e > div:hover {
       background: #22242A !important;
     }
-    ${STRING_HTML.main} #viewContainersDiv:hover,
     ${STRING_HTML.main} #scalerContainer:hover,
     ${STRING_HTML.main} #controlContainer:hover {
       border-color: #666 !important;
     }
     /* ---------- VIEW CONTAINERS ---------- */
-    #viewContainersDiv {
-      align-items: center;
-      background: rgba(0 0 0 / .2);
-      border: 1px solid #303134;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(23, 23, 23, .9);
-      display: flex;
-      height: 38px;
-      left: 0px;
-      padding: 0px 6px 0px 0px;
-      position: fixed;
-      top: 0px;
-      z-index: 999999;
-    }
     .grip {
       color: transparent;
       cursor: move;
@@ -877,14 +884,6 @@
       width: 16px;
     }
     .grip:hover {
-      opacity: 1;
-    }
-    #viewContainersImg {
-      cursor: pointer;
-      margin-top: 3px;
-      opacity: .7;
-    }
-    #viewContainersImg:hover {
       opacity: 1;
     }
     /* ---------- ANALOG CLOCK ---------- */
@@ -2300,8 +2299,9 @@
     controlContainer.append(agrip, hostToggler, wallpaperToggler, buttonThemer, inputThemer, downThemer, spacer1, buttonLogo, inputLogo, downLogo);
     makeDraggable(controlContainer, 'controlContainer', '#controlGrip');
     restorePosition(controlContainer, 'controlContainer');
-    const aCnt = $q('body > div.plsC5e.RqyYHe > div.acUsEb.gwogMd');
-    aCnt.append(controlContainer);
+    //const aCnt = $q('body > div.plsC5e.RqyYHe > div.acUsEb.gwogMd');
+    //aCnt.append(controlContainer);
+    BODY.prepend(controlContainer);
     scalerContainer.append(grip,analogClockBtn, opacityToggler, panelToggler, scalerReset, scalerMinus, percentageDisplay, scalerPlus, digitalCalBtn);
     makeDraggable(scalerContainer, 'scalerContainer', '#scalerGrip');
     restorePosition(scalerContainer, 'scalerContainer');
@@ -2312,35 +2312,10 @@
 // VIEW CONTAINERS (Section 6)
 // =====================================================================================
 
-  const containerView = (e) => {
-    if (e.button !== 0) return;
-    if (e.shiftKey || e.ctrlKey || e.altKey) {
-      viewImage = VIEW_IMAGES[viewImage].next;
-      $id('viewContainersImg').src = VIEW_IMAGES[viewImage].src;
-      Settings.set('viewImg', viewImage);
-      return;
-    }
-    const hidden = !Settings.get('viewControls', true);
-    Settings.set('viewControls', hidden);
-    $id('scalerContainer').classList.toggle('hidden', hidden);
-  };
-
-  const viewCnt = () => {
-    const viewContainers = $el('div', { id: 'viewContainersDiv' },
-      $el('span', {
-        id: 'viewGrip', class: 'grip', title: 'Drag to move', textContent: '✥',
-      }),
-      $el('img', {
-        id: 'viewContainersImg',
-        src: VIEW_IMAGES[viewImage].src,
-        title: '• Left-click: Show/Hide Containers\n• Shift/Ctrl/Alt + Left-click: Toggle Images red, green, blue, yellow, white',
-        onclick: (e) => containerView(e),
-      })
-    );
-    BODY.prepend(viewContainers);
-    makeDraggable(viewContainers, 'viewContainer', '#viewGrip');
-    restorePosition(viewContainers, 'viewContainer');
-  };
+  function applySetting(key) {
+    const ids = { SCALER_CONTAINER: 'scalerContainer', CONTROL_CONTAINER: 'controlContainer' };
+    $id(ids[key])?.classList.toggle('hidden', !cfg[key]);
+  }
 
 // =====================================================================================
 // UI MANAGER (Section 7)
@@ -2360,10 +2335,8 @@
     if (showClock) requestAnimationFrame(() => applyAnalogClock());
     $id('panelToggler').classList.toggle('disabled', !showClock);
     $qa('.scaler', $id('scalerContainer')).forEach(el => el.classList.toggle('disabled', !showClock));
-    viewCnt();
     setClockOpacity(Settings.get('analogClockOpacity', ANALOG_CLOCK_OPACITY_DEFAULT));
-    const containersHidden = Settings.get('viewControls', true);
-    $id('scalerContainer').classList.toggle('hidden', containersHidden);
+    for (const key of Object.keys(DEFAULTS)) applySetting(key);
     const settingsBtn = $q('div.g55egf.xQQEXb > div.g55egf.rWLVme > span');
     const center = $q('body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center');
     center.append(settingsBtn);
@@ -2405,6 +2378,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'إعادة تعيين',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'عرض خيارات الخلفية/الشعار',
+        SCALER_CONTAINER: 'عرض عناصر تحكم الساعة التناظرية',
       },
       bn: {
         amText: 'পূর্বাহ্ন',
@@ -2418,6 +2393,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'রিসেট',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'ওয়ালপেপার/লোগো অপশন দেখান',
+        SCALER_CONTAINER: 'অ্যানালগ ঘড়ির নিয়ন্ত্রণ দেখান',
       },
       cs: {
         amText: 'dop.',
@@ -2431,6 +2408,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Resetovat',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Zobrazit možnosti tapety/loga',
+        SCALER_CONTAINER: 'Zobrazit ovládání analogových hodin',
       },
       da: {
         amText: 'AM',
@@ -2444,6 +2423,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Nulstil',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Vis indstillinger for tapet/logo',
+        SCALER_CONTAINER: 'Vis kontroller til det analoge ur',
       },
       de: {
         amText: 'AM',
@@ -2457,6 +2438,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Zurücksetzen',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Hintergrund-/Logo-Optionen anzeigen',
+        SCALER_CONTAINER: 'Steuerelemente der Analoguhr anzeigen',
       },
       el: {
         amText: 'π.μ.',
@@ -2470,6 +2453,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Επαναφορά',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Προβολή επιλογών ταπετσαρίας/λογότυπου',
+        SCALER_CONTAINER: 'Προβολή στοιχείων ελέγχου αναλογικού ρολογιού',
       },
       en: {
         amText: 'AM',
@@ -2483,6 +2468,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Reset',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'View wallpaper/logo options',
+        SCALER_CONTAINER: 'View Analog Clock controls',
       },
       es: {
         amText: 'a. m.',
@@ -2496,6 +2483,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Restablecer',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Ver opciones de fondo/logotipo',
+        SCALER_CONTAINER: 'Ver controles del reloj analógico',
       },
       'es-MX': {
         buttonLogoText: 'Logotipo 🠉',
@@ -2512,6 +2501,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Nollaa',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Näytä taustakuvan/logon asetukset',
+        SCALER_CONTAINER: 'Näytä analogisen kellon säätimet',
       },
       fr: {
         amText: 'AM',
@@ -2525,9 +2516,13 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Réinitialiser',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Afficher les options du fond d’écran/logo',
+        SCALER_CONTAINER: 'Afficher les commandes de l’horloge analogique',
       },
       'fr-CA': {
         placeholderText: 'Recherche',
+        CONTROL_CONTAINER: 'Afficher les options de fond d’écran/logo',
+        SCALER_CONTAINER: 'Afficher les commandes de l’horloge analogique',
       },
       he: {
         amText: 'לפנה״צ',
@@ -2541,6 +2536,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'איפוס',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'הצג אפשרויות טפט/לוגו',
+        SCALER_CONTAINER: 'הצג פקדי שעון אנלוגי',
       },
       hi: {
         amText: 'पूर्वाह्न',
@@ -2554,6 +2551,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'रीसेट',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'वॉलपेपर/लोगो विकल्प दिखाएँ',
+        SCALER_CONTAINER: 'एनालॉग घड़ी नियंत्रण दिखाएँ',
       },
       hu: {
         amText: 'de.',
@@ -2567,6 +2566,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Visszaállítás',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Háttérkép/logó beállításainak megjelenítése',
+        SCALER_CONTAINER: 'Analóg óra vezérlőinek megjelenítése',
       },
       it: {
         amText: 'AM',
@@ -2580,6 +2581,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Reimposta',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Mostra opzioni sfondo/logo',
+        SCALER_CONTAINER: 'Mostra controlli orologio analogico',
       },
       ja: {
         amText: '午前',
@@ -2593,6 +2596,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'リセット',
         spacerXText: '|',
+        CONTROL_CONTAINER: '壁紙/ロゴのオプションを表示',
+        SCALER_CONTAINER: 'アナログ時計のコントロールを表示',
       },
       ko: {
         amText: '오전',
@@ -2606,6 +2611,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: '초기화',
         spacerXText: '|',
+        CONTROL_CONTAINER: '배경화면/로고 옵션 보기',
+        SCALER_CONTAINER: '아날로그 시계 컨트롤 보기',
       },
       nl: {
         amText: 'AM',
@@ -2619,6 +2626,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Reset',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Achtergrond-/logo-opties weergeven',
+        SCALER_CONTAINER: 'Bediening analoge klok weergeven',
       },
       no: {
         amText: 'AM',
@@ -2632,6 +2641,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Tilbakestill',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Vis alternativer for bakgrunn/logo',
+        SCALER_CONTAINER: 'Vis kontroller for analog klokke',
       },
       pl: {
         amText: 'AM',
@@ -2645,6 +2656,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Resetuj',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Pokaż opcje tapety/logo',
+        SCALER_CONTAINER: 'Pokaż elementy sterujące zegara analogowego',
       },
       pt: {
         amText: 'AM',
@@ -2658,11 +2671,15 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Redefinir',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Exibir opções de papel de parede/logotipo',
+        SCALER_CONTAINER: 'Exibir controles do relógio analógico',
       },
       'pt-PT': {
         buttonLogoText: 'Logótipo 🠉',
         buttonThemerText: 'Fundo 🠉',
         scalerBtnResetText: 'Repor',
+        CONTROL_CONTAINER: 'Mostrar opções de fundo/logótipo',
+        SCALER_CONTAINER: 'Mostrar controlos do relógio analógico',
       },
       ro: {
         amText: 'AM',
@@ -2676,6 +2693,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Resetare',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Afișează opțiunile pentru fundal/logo',
+        SCALER_CONTAINER: 'Afișează comenzile ceasului analogic',
       },
       ru: {
         amText: 'ДП',
@@ -2689,6 +2708,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Сброс',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Показать параметры обоев/логотипа',
+        SCALER_CONTAINER: 'Показать элементы управления аналоговыми часами',
       },
       sk: {
         amText: 'AM',
@@ -2702,6 +2723,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Resetovať',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Zobraziť možnosti tapety/loga',
+        SCALER_CONTAINER: 'Zobraziť ovládacie prvky analógových hodín',
       },
       sv: {
         amText: 'fm',
@@ -2715,6 +2738,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Återställ',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Visa alternativ för bakgrund/logotyp',
+        SCALER_CONTAINER: 'Visa kontroller för analog klocka',
       },
       tr: {
         amText: 'ÖÖ',
@@ -2728,6 +2753,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Sıfırla',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Duvar kağıdı/logo seçeneklerini göster',
+        SCALER_CONTAINER: 'Analog saat denetimlerini göster',
       },
       uk: {
         amText: 'ДП',
@@ -2741,6 +2768,8 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: 'Скинути',
         spacerXText: '|',
+        CONTROL_CONTAINER: 'Показати параметри шпалер/логотипа',
+        SCALER_CONTAINER: 'Показати елементи керування аналоговим годинником',
       },
       zh: {
         amText: '上午',
@@ -2754,11 +2783,15 @@
         scalerBtnPlusText: '+',
         scalerBtnResetText: '重置',
         spacerXText: '|',
+        CONTROL_CONTAINER: '显示壁纸/Logo 选项',
+        SCALER_CONTAINER: '显示模拟时钟控件',
       },
       'zh-TW': {
         buttonThemerText: '桌布 🠉',
         placeholderText: '搜尋',
         scalerBtnResetText: '重設',
+        CONTROL_CONTAINER: '顯示桌布/Logo 選項',
+        SCALER_CONTAINER: '顯示類比時鐘控制項',
   } } }
 
   function TITLE_TRANSLATIONS() {
