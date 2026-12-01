@@ -142,7 +142,18 @@
   };
 
   const $id = (id) => document.getElementById(id);
+  const $q = (sel, ctx = document) => ctx?.querySelector(sel) ?? null;
   const $qa = (sel, ctx = document) => Array.from(ctx?.querySelectorAll(sel) ?? []);
+
+  const insertAfter = (newNode, ref) => {
+	   ref?.parentNode?.insertBefore(newNode, ref.nextSibling);
+  };
+
+  const removeDupes = (className) => {
+    const elements = document.getElementsByClassName(className);
+    if (elements.length <= 1) return;
+    [...elements].slice(1).forEach(el => el.remove()); // Usage: removeDupes?.('aCal');
+  };
 
   const makeDraggable = (elmnt, storageKey, dragSelector = null) => {
     let startX, startY, startLeft, startTop;
@@ -260,10 +271,10 @@
     };
 
     const waitFor = (selector, cb) => {
-      const found = document.querySelector(selector);
+      const found = $q(selector);
       if (found) { cb(found); return; }
       const observer = new MutationObserver(() => {
-        const el = document.querySelector(selector);
+        const el = $q(selector);
         if (!el) return;
         observer.disconnect();
         cb(el);
@@ -1433,9 +1444,9 @@
       };
       const tryForceDark = () => {
         if (isAlreadyDark()) return true;
-        let el = document.querySelector('#YUIDDb [jsaction*="ok5gFc"]')
-          || document.querySelector('#YUIDDb [role="link"]')
-          || document.querySelector('#YUIDDb');
+        let el = $q('#YUIDDb [jsaction*="ok5gFc"]')
+          || $q('#YUIDDb [role="link"]')
+          || $q('#YUIDDb');
         if (el && /dark theme:\s*off/i.test(el.textContent || el.closest('#YUIDDb')?.textContent || '')) {
           forceClick(el);
           return true;
@@ -1460,7 +1471,7 @@
       }, INTERVAL_MS);
       observer = new MutationObserver(() => {
         if (isAlreadyDark()) { stop(); return; }
-        if (!document.querySelector('#YUIDDb')) return;
+        if (!$q('#YUIDDb')) return;
         if (tryForceDark()) stop();
       });
       observer.observe(document.documentElement, { childList: true, subtree: true });
@@ -2201,7 +2212,7 @@
     let currentPercent = clampPercent(Settings.get('clockSizePercent', 100));
     const setClockPercentage = (percent, syncInput = true) => {
       currentPercent = clampPercent(percent);
-      document.querySelector('.Analog-Bigclock')?.style.setProperty('--clock-size', clockPx(currentPercent));
+      $q('.Analog-Bigclock')?.style.setProperty('--clock-size', clockPx(currentPercent));
       if (syncInput) percentageDisplay.value = `${currentPercent}%`;
       Settings.set('clockSizePercent', currentPercent);
     };
@@ -2287,7 +2298,7 @@
     BODY.prepend(scalerContainer);
     makeDraggable(scalerContainer, 'scalerContainer', '#scalerGrip');
     restorePosition(scalerContainer, 'scalerContainer');
-    const aCnt = document.querySelector('body > div.plsC5e.RqyYHe > div.acUsEb.gwogMd');
+    const aCnt = $q('body > div.plsC5e.RqyYHe > div.acUsEb.gwogMd');
     aCnt.append(controlContainer);
   };
 
@@ -2347,8 +2358,8 @@
     setClockOpacity(Settings.get('analogClockOpacity', ANALOG_CLOCK_OPACITY_DEFAULT));
     const containersHidden = Settings.get('viewControls', true);
     $id('scalerContainer').classList.toggle('hidden', containersHidden);
-    const settingsBtn = document.querySelector('div.g55egf.rWLVme > span > span');
-    const center = document.querySelector('body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center');
+    const settingsBtn = $q('div.g55egf.xQQEXb > div.g55egf.rWLVme > span');
+    const center = $q('body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center');
     center.append(settingsBtn);
   };
 
