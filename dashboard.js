@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.12
+// @version      2.8.13
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
@@ -162,7 +162,7 @@
     [...elements].slice(1).forEach(el => el.remove()); // Usage: removeDupes?.('aCal');
   };
 
-  const makeDraggable = (elmnt, storageKey, dragSelector = null) => {
+  const makeDraggable = (elmnt, storageKey, dragSelector = null, getInset = () => 0) => {
     let startX, startY, startLeft, startTop;
     let isDragging = false;
     const dragMouseDown = (e) => {
@@ -194,8 +194,9 @@
     const elementDrag = (e) => {
       if (!isDragging) return;
       e.preventDefault();
-      const newLeft = Math.max(0, Math.min(startLeft + e.clientX - startX, window.innerWidth - elmnt.offsetWidth));
-      const newTop = Math.max(0, Math.min(startTop + e.clientY - startY, window.innerHeight - elmnt.offsetHeight));
+      const inset = getInset();
+      const newLeft = Math.max(inset, Math.min(startLeft + e.clientX - startX, window.innerWidth - elmnt.offsetWidth - inset));
+      const newTop = Math.max(inset, Math.min(startTop + e.clientY - startY, window.innerHeight - elmnt.offsetHeight - inset));
       elmnt.style.left = `${newLeft}px`;
       elmnt.style.top = `${newTop}px`;
     };
@@ -2030,7 +2031,7 @@
     themeImg.onclick = () => setTheme(!Settings.get('clockDarkTheme', true));
 
     const analogClockContainer = $el('div', { id: 'analogClockContainer', className: 'ClockContainer' }, Clock);
-    makeDraggable(analogClockContainer, 'analogClockContainer', '.Analog-Bigclock');
+    makeDraggable(analogClockContainer, 'analogClockContainer', '.Analog-Bigclock', () => analogClockContainer.offsetWidth * 0.0255);
     restorePosition(analogClockContainer, 'analogClockContainer');
     BODY.prepend(analogClockContainer);
 
