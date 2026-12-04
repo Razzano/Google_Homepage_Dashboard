@@ -878,7 +878,7 @@
     }
     #controlContainer.locked {
       left: 50%;
-      position: absolute; /* or fixed if you want it to stay put on scroll */
+      position: absolute;
       top: 536px;
       transform: translateX(-50%);
     }
@@ -1625,10 +1625,9 @@
     applyLogo(Math.max(0, Math.min(IMAGE_COUNT, val)));
   };
 
-  // Show/hide #logoGoogle (setting: 'logoView'). Uses CSS so it persists when applyLogo() recreates the image.
   const applyLogoView = () => {
     const show = Settings.get('logoView', true);
-    setLogoViewCss(show ? '' : `${STRING_HTML.main} #logoGoogle { display: none !important; }`);
+    setLogoViewCss(show ? '' : `#logoGoogle { display: none !important; }`);
     const img = $id('logo32Img');
     if (img) img.src = show ? ICONS.logo32 : ICONS.nologo32;
     const btn = $id('viewLogoBtn');
@@ -2333,8 +2332,6 @@
     controlContainer.append(agrip, hostToggler, wallpaperToggler, buttonThemer, inputThemer, downThemer, spacer1, buttonLogo, inputLogo, downLogo);
     makeDraggable(controlContainer, 'controlContainer', '#controlGrip');
     restorePosition(controlContainer, 'controlContainer');
-    //const aCnt = $q('body > div.plsC5e.RqyYHe > div.acUsEb.gwogMd');
-    //aCnt.append(controlContainer);
     BODY.prepend(controlContainer);
     scalerContainer.append(grip, analogClockBtn, viewLogoBtn, opacityToggler, panelToggler, scalerReset, scalerMinus, percentageDisplay, scalerPlus, digitalCalBtn);
     makeDraggable(scalerContainer, 'scalerContainer', '#scalerGrip');
