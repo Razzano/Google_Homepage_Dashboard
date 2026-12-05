@@ -709,7 +709,7 @@
 
   GM_addStyle(`
     /* ---------- GOOGLE MAIN PAGE ---------- */
-    ${STRING_HTML.main} .hidden,
+    .hidden,
     ${STRING_HTML.main} div.o3j99.n1xJcf.CoM3Df > a.w5hRs,
     ${STRING_HTML.main} header#gb > div.gb_Q.gb_6.gb_Vf.gb_3f > div:nth-child(2) > a,
     ${STRING_HTML.main} header#gb > div.gb_Ad.gb_6.gb_L,
