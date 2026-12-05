@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.14
+// @version      2.8.15
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
-// @match        https://www.google.com/*
+// @include      /^https:\/\/www\.google\.[a-z.]{2,}\/(search.*|\?.*)?$/
 // @icon         https://raw.githubusercontent.com/Razzano/Images/master/googleicon64.png
 // @grant        GM_addStyle
 // @grant        GM_getValue
@@ -516,6 +516,7 @@
 // =====================================================================================
 
   const BODY = document.body;
+  const HOME_URL = location.origin + '/';
   const LANGUAGE_COUNTRY = ['ar-SA','bn-BD','cs-CZ','da-DK','de-DE','el-GR','en-US','es-ES','es-MX',
     'fi-FI','fr-CA','fr-FR','he-IL','hi-IN','hu-HU','it-IT','ja-JP','ko-KR','nl-NL','no-NO','pl-PL',
     'pt-BR','pt-PT','ro-RO','ru-RU','sk-SK','sv-SE','tr-TR','uk-UA','zh-CN','zh-TW'];
@@ -877,7 +878,7 @@
     }
     #controlContainer.locked {
       left: 50%;
-      position: absolute;
+      position: absolute; /* or fixed if you want it to stay put on scroll */
       top: 536px;
       transform: translateX(-50%);
     }
@@ -1498,7 +1499,7 @@
     const step = e.shiftKey ? -1 : 1;
     testLocaleIndex = (testLocaleIndex + step + LANGUAGE_COUNTRY.length) % LANGUAGE_COUNTRY.length;
     Settings.set('testLocaleIndex', testLocaleIndex);
-    location.replace('https://www.google.com/');
+    location.replace(HOME_URL);
   };
 
   const showTestingLocalePIN = () => {
@@ -1544,7 +1545,7 @@
       if (await hashPIN(pin) === TESTING_LOCALE_PIN_HASH) {
         Settings.set('localeTestingUnlocked', true);
         close();
-        location.replace('https://www.google.com/');
+        location.replace(HOME_URL);
       } else {
         error.textContent = 'Incorrect PIN';
         inp.select();
@@ -1626,11 +1627,11 @@
 
   const applyLogoView = () => {
     const show = Settings.get('logoView', true);
-    setLogoViewCss(show ? '' : `#logoGoogle { display: none !important; }`);
+    setLogoViewCss(show ? '' : `${STRING_HTML.main} #logoGoogle { display: none !important; }`);
     const img = $id('logo32Img');
     if (img) img.src = show ? ICONS.logo32 : ICONS.nologo32;
     const btn = $id('viewLogoBtn');
-    if (btn) btn.title = show ? 'Hide Custom Logo' : 'Show Custom Logo';
+    if (btn) btn.title = show ? 'Hide Logo' : 'Show Logo';
   };
 
 // =====================================================================================
@@ -2014,7 +2015,7 @@
         if (e.ctrlKey) {
           Settings.set('localeTestingUnlocked', false);
           Settings.set('testLocaleIndex', 0);
-          location.replace('https://www.google.com/');
+          location.replace(HOME_URL);
           return;
         }
         toggleTestLocale(e);
@@ -2385,7 +2386,7 @@
     for (const key of Object.keys(DEFAULTS)) applySetting(key);
     const settingsBtn = $q('div.g55egf.xQQEXb > div.g55egf.rWLVme > span');
     const center = $q('body > div.plsC5e.RqyYHe > div.acUsEb.Q6KTif.KEY6ib > form > div:nth-child(1) > div > div.FPdoLc.T14B5e.iThwld > center');
-    center.append(settingsBtn);
+    if (center && settingsBtn) center.append(settingsBtn);
   };
 
 // =====================================================================================
