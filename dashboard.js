@@ -5,8 +5,7 @@
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
-// @match        https://*.google.com
-// @match        https://*.google.com/search*
+// @match        https://www.google.com/*
 // @icon         https://raw.githubusercontent.com/Razzano/Images/master/googleicon64.png
 // @grant        GM_addStyle
 // @grant        GM_getValue
@@ -1631,7 +1630,7 @@
     const img = $id('logo32Img');
     if (img) img.src = show ? ICONS.logo32 : ICONS.nologo32;
     const btn = $id('viewLogoBtn');
-    if (btn) btn.title = show ? 'Hide Logo' : 'Show Logo';
+    if (btn) btn.title = show ? 'Hide Custom Logo' : 'Show Custom Logo';
   };
 
 // =====================================================================================
