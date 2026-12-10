@@ -230,11 +230,29 @@
     let opacity = Settings.get('searchResultsBgOpacity', DEFAULT);
     const rootStyle = document.documentElement.style;
 
+    const setWhite = (on) => {
+      const els = new Set([
+        document.documentElement,
+        document.body,
+        ...document.querySelectorAll(STRING_HTML.search),
+      ]);
+      els.forEach((el) => {
+        if (!el) return;
+        if (on) {
+          el.style.setProperty('background', '#fff', 'important');
+          el.style.setProperty('background-image', 'none', 'important');
+        } else {
+          el.style.removeProperty('background');
+          el.style.removeProperty('background-image');
+        }
+      });
+    };
+
     const apply = () => {
       rootStyle.setProperty('--search-results-bg-brightness', opacity / 100);
       const inv = (100 - opacity) / 100;
-      rootStyle.setProperty('--search-results-logo-brightness',
-        inv > 0.1 ? inv - 0.1 : inv === 0.1 ? inv - 0.05 : inv === 0.05 ? inv - 0.025 : 0);
+      rootStyle.setProperty('--search-results-logo-brightness', inv > 0.1 ? inv - 0.1 : inv === 0.1 ? inv - 0.05 : inv === 0.05 ? inv - 0.025 : 0);
+      setWhite(opacity === MIN);
       Settings.set('searchResultsBgOpacity', opacity);
       const btn = $id('brightnessBtn');
       if (btn) btn.textContent = 'BG Brightness ' + (100 - opacity) + '%';
@@ -290,23 +308,25 @@
     }
 
     GM_addStyle(`
+      ${STRING_HTML.search} div[role="navigation"],
+      ${STRING_HTML.search} div[role="list"],
+      ${STRING_HTML.search} div[role="listitem"],
+      ${STRING_HTML.search} #appbar a[role="tab"],
+      ${STRING_HTML.search} #rso > div,
+      ${STRING_HTML.search} #botstuff {
+        background-color: #fff !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 12px rgba(23, 23, 23, .9) !important;
+      }
+      ${STRING_HTML.search} cite {
+        color: green !important;
+      }
       ${STRING_HTML.search} #logoGoogle,
       ${STRING_HTML.search} #dateTimeContainer,
       ${STRING_HTML.search} #scalerContainer,
       ${STRING_HTML.search} #controlContainer,
       ${STRING_HTML.search} form div.WzNHm {
         display: none !important;
-      }
-      ${STRING_HTML.search} *:not(#analogClockContainer):not(#analogClockContainer *) {
-        /*text-shadow: 1px 1px 2px #000;*/
-      }
-      ${STRING_HTML.search} #analogClockContainer {
-        display: ${Settings.get('searchResultsClock', true) ? 'block' : 'none'} !important;
-        left: 23px !important;
-        pointer-events: none;
-        position: fixed;
-        text-shadow: none;
-        top: 104px;
       }
       ${STRING_HTML.search} #brightnessContainer {
         align-items: center;
@@ -367,6 +387,44 @@
       ${STRING_HTML.search} #brightnessGrip:hover {
         opacity: 1;
       }
+      ${STRING_HTML.search} div.mjAqnb {
+        margin: 0px !important;
+      }
+      ${STRING_HTML.search} div.GG4mbd {
+        padding: 0px !important;
+      }
+      ${STRING_HTML.search} #searchform {
+        position: relative !important;
+        top: -10px !important;
+      }
+      ${STRING_HTML.search} #searchform,
+      ${STRING_HTML.search} #searchform > div.NDnoQ.P3mIxe {
+        background: #000 !important;
+      }
+      ${STRING_HTML.search} > #searchform {
+        margin-top: -2px !important;
+        top: 0 !important;
+      }
+      ${STRING_HTML.search} .RNNXgb {
+        background: #363840 !important;
+        border: none !important;
+        border-radius: 24px !important;
+      }
+      ${STRING_HTML.search} .RNNXgb:focus-within {
+        border-radius: 24px 24px 0px 0px !important;
+      }
+      ${STRING_HTML.search} .RNNXgb svg,
+      ${STRING_HTML.search} .RNNXgb textarea {
+        color: #fff !important;
+      }
+      ${STRING_HTML.search} .RNNXgb .XCTQH:hover svg {
+        color: #000 !important;
+      }
+      ${STRING_HTML.search} div.RNNXgb:hover,
+      ${STRING_HTML.search} div.RNNXgb:focus-within,
+      ${STRING_HTML.search} div.aajZCb {
+        background: #22242A !important;
+      }
       ${STRING_HTML.search} .emcav.A8SBwf.pD4qTd,
       ${STRING_HTML.search} #tsf > div:nth-child(1) > div {
         transform: none !important;
@@ -381,10 +439,6 @@
       ${STRING_HTML.search} .xrOgrb {
         padding-top: 0px !important;
       }
-      ${STRING_HTML.search} #searchform {
-        position: relative !important;
-        top: -10px !important;
-      }
       ${STRING_HTML.search} .XDyW0e,
       ${STRING_HTML.search} #footcnt,
       ${STRING_HTML.search} #gb > div.gb_td.gb_0.gb_I > div,
@@ -397,10 +451,6 @@
       ${STRING_HTML.search} #cnt > div.JryvJ > div,
       ${STRING_HTML.search} .GLcBOb {
         border-bottom: none !important;
-      }
-      ${STRING_HTML.search} #searchform,
-      ${STRING_HTML.search} #searchform > div.NDnoQ.P3mIxe {
-        background: #000 !important;
       }
       ${STRING_HTML.search} #hdtb-sc {
         margin-top: 30px !important;
@@ -428,27 +478,8 @@
       ${STRING_HTML.search} .appbar {
         background: transparent !important;
       }
-      ${STRING_HTML.search} > #searchform {
-        margin-top: -2px !important;
-        top: 0 !important;
-      }
       ${STRING_HTML.search} #tsf > div:nth-child(1) > div {
         width: auto !important;
-      }
-      ${STRING_HTML.search} .RNNXgb {
-        background: #363840 !important;
-        border: none !important;
-        border-radius: 24px !important;
-      }
-      ${STRING_HTML.search} .RNNXgb:focus-within {
-        border-radius: 24px 24px 0px 0px !important;
-      }
-      ${STRING_HTML.search} .RNNXgb svg,
-      ${STRING_HTML.search} .RNNXgb textarea {
-        color: #fff !important;
-      }
-      ${STRING_HTML.search} .RNNXgb .XCTQH:hover svg {
-        color: #000 !important;
       }
       ${STRING_HTML.search} div.eIPGRd span {
         color: #fff !important;
@@ -474,25 +505,11 @@
         margin: 0px !important;
         padding: 0px !important;
       }
-      ${STRING_HTML.search} #searchClockBtn {
-        background: transparent !important;
-        border: none !important;
-        display: ${Settings.get('analogClock', true) ? 'block' : 'none'} !important;
-        opacity: .6 !important;
-      }
-      ${STRING_HTML.search} #searchClockBtn:hover {
-        opacity: 1 !important;
-      }
       ${STRING_HTML.search} div.aajZCb {
         border: none !important;
       }
       ${STRING_HTML.search} .A8SBwf {
         margin-left: 0px !important;
-      }
-      ${STRING_HTML.search} div.RNNXgb:hover,
-      ${STRING_HTML.search} div.RNNXgb:focus-within,
-      ${STRING_HTML.search} div.aajZCb {
-        background: #22242A !important;
       }
     `);
 
@@ -965,7 +982,8 @@
       border-color: #666 !important;
       color: #fff !important;
     }
-    ${STRING_HTML.main} div.CHnH1d div.elRzpc:hover svg {
+    ${STRING_HTML.main} div.CHnH1d div.elRzpc:hover svg,
+    ${STRING_HTML.main} #sI1XGe > div.naW5gc.mL3MVc.DYz2A span {
       color: #fff !important;
     }
     #controlContainer.locked {
