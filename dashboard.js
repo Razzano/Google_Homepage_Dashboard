@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.20
+// @version      2.8.21
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
@@ -50,7 +50,10 @@
 
   const STRING_HTML = {
     main: 'html[itemtype="http://schema.org/WebPage"]',
-    search: 'html[itemtype="http://schema.org/SearchResultsPage"] > body#gsr',
+    // Every custom search-page rule uses `search`, so setting [data-default-view] on <html> switches them all off at once
+    search: 'html[itemtype="http://schema.org/SearchResultsPage"]:not([data-default-view]) > body#gsr',
+    searchBase: 'html[itemtype="http://schema.org/SearchResultsPage"] > body#gsr',
+    searchDefault: 'html[itemtype="http://schema.org/SearchResultsPage"][data-default-view] > body#gsr',
   };
 
   const settingsCache = new Map();
@@ -239,6 +242,8 @@
     const DEFAULT = 50, MIN = 0, MAX = 100, STEP = 5;
     let opacity = Settings.get('searchResultsBgOpacity', DEFAULT);
     const rootStyle = document.documentElement.style;
+    let defaultView = !!Settings.get('searchDefaultView', false);
+    document.documentElement.toggleAttribute('data-default-view', defaultView);
 
     const setWhite = (on) => {
       const els = new Set([
@@ -262,7 +267,7 @@
       rootStyle.setProperty('--search-results-bg-brightness', opacity / 100);
       const inv = (100 - opacity) / 100;
       rootStyle.setProperty('--search-results-logo-brightness', inv > 0.1 ? inv - 0.1 : inv === 0.1 ? inv - 0.05 : inv === 0.05 ? inv - 0.025 : 0);
-      setWhite(opacity === MIN);
+      setWhite(!defaultView && opacity === MIN);
       Settings.set('searchResultsBgOpacity', opacity);
       const btn = $id('brightnessBtn');
       if (btn) btn.textContent = 'BG Brightness ' + (100 - opacity) + '%';
@@ -299,6 +304,31 @@
       apply();
     };
 
+    const buildDefaultBtn = () => {
+      if ($id('defaultBtn')) return;
+      const btn = $el('button', { id: 'defaultBtn', type: 'button' });
+      const refresh = () => {
+        btn.textContent = defaultView ? 'Custom View' : 'Default View';
+        btn.title = defaultView
+          ? '• Click to return to the custom styled view\n• Drag to move'
+          : '• Click to show the original Google view\n• Drag to move';
+      };
+      let downX = 0, downY = 0;
+      btn.addEventListener('mousedown', (e) => { downX = e.clientX; downY = e.clientY; });
+      btn.addEventListener('click', (e) => {
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 4) return; // It was a drag, not a click
+        defaultView = !defaultView;
+        Settings.set('searchDefaultView', defaultView);
+        document.documentElement.toggleAttribute('data-default-view', defaultView);
+        apply();
+        refresh();
+      });
+      refresh();
+      document.body.append(btn);
+      makeDraggable(btn, 'defaultBtn', '#defaultBtn');
+      restorePosition(btn, 'defaultBtn');
+    };
+
     const waitFor = (selector, cb) => {
       const found = $q(selector);
       if (found) { cb(found); return; }
@@ -316,6 +346,33 @@
     if (wallpaper) {
       GM_addStyle(`${STRING_HTML.search} { background: url('${WALLPAPERS.url(wallpaper)}') no-repeat center center / cover fixed !important; }`);
     }
+
+    GM_addStyle(`
+      ${STRING_HTML.searchBase} #defaultBtn {
+        background: #363840;
+        border: none;
+        border-radius: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+        color: #fff;
+        cursor: pointer;
+        font-family: "Segoe UI", sans-serif;
+        font-size: 16px;
+        height: 50px;
+        left: 12px;
+        margin: 0;
+        padding: 0 18px;
+        position: fixed;
+        top: 64px;
+        z-index: 99999;
+      }
+      ${STRING_HTML.searchBase} #defaultBtn:hover {
+        background: #fff;
+        color: #000;
+      }
+      ${STRING_HTML.searchDefault} #brightnessContainer {
+        display: none !important;
+      }
+    `);
 
     GM_addStyle(`
       ${STRING_HTML.search} div[role="navigation"],
@@ -344,12 +401,20 @@
       ${STRING_HTML.search} div[role="listitem"] {
         margin: 0px !important;
       }
+      ${STRING_HTML.search} #rso span,
+      ${STRING_HTML.search} div[role="navigation"] span,
+      ${STRING_HTML.search} div[role="listitem"] span {
+        color: #000 !important;
+      }
       ${STRING_HTML.search} div[role="navigation"] [selected] span {
         border-bottom-color: #fff !important;
         color: #fff !important;
       }
       ${STRING_HTML.search} cite {
         color: green !important;
+      }
+      ${STRING_HTML.search} #center_col div[role="navigation"] {
+        background: #666 !important;
       }
       ${STRING_HTML.search} #logoGoogle,
       ${STRING_HTML.search} #dateTimeContainer,
@@ -544,6 +609,7 @@
     `);
 
     waitFor('#searchform', build);
+    waitFor('body', buildDefaultBtn);
   };
 
   if (location.pathname.startsWith('/search')) {
@@ -555,7 +621,7 @@
 // MANUAL DEFAULT SETTINGS  (home page)
 // =====================================================================================
 
-  const ENABLE_GOOGLE_DARK_THEME = false; // 1 OR true, 0 OR false
+  const ENABLE_GOOGLE_DARK_THEME = true; // 1 OR true, 0 OR false
 
   // Adjust Positioning of Clock Elements
   const BASE_SIZE = 360; // Clock diameter
