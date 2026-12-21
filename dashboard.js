@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.21
+// @version      2.8.22
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
@@ -50,7 +50,6 @@
 
   const STRING_HTML = {
     main: 'html[itemtype="http://schema.org/WebPage"]',
-    // Every custom search-page rule uses `search`, so setting [data-default-view] on <html> switches them all off at once
     search: 'html[itemtype="http://schema.org/SearchResultsPage"]:not([data-default-view]) > body#gsr',
     searchBase: 'html[itemtype="http://schema.org/SearchResultsPage"] > body#gsr',
     searchDefault: 'html[itemtype="http://schema.org/SearchResultsPage"][data-default-view] > body#gsr',
@@ -265,8 +264,6 @@
 
     const apply = () => {
       rootStyle.setProperty('--search-results-bg-brightness', opacity / 100);
-      const inv = (100 - opacity) / 100;
-      rootStyle.setProperty('--search-results-logo-brightness', inv > 0.1 ? inv - 0.1 : inv === 0.1 ? inv - 0.05 : inv === 0.05 ? inv - 0.025 : 0);
       setWhite(!defaultView && opacity === MIN);
       Settings.set('searchResultsBgOpacity', opacity);
       const btn = $id('brightnessBtn');
@@ -358,11 +355,14 @@
         font-family: "Segoe UI", sans-serif;
         font-size: 16px;
         height: 50px;
-        left: 12px;
+        left: auto;
+        right: 250px;
         margin: 0;
         padding: 0 18px;
         position: fixed;
+        text-align: center;
         top: 64px;
+        width: 130px;
         z-index: 99999;
       }
       ${STRING_HTML.searchBase} #defaultBtn:hover {
@@ -375,52 +375,10 @@
     `);
 
     GM_addStyle(`
-      ${STRING_HTML.search} div[role="navigation"],
-      ${STRING_HTML.search} div[role="list"],
-      ${STRING_HTML.search} div[role="listitem"],
-      ${STRING_HTML.search} #appbar a[role="tab"],
-      ${STRING_HTML.search} #rso > div,
-      ${STRING_HTML.search} #botstuff {
-        background-color: #fff !important;
-        border-radius: 8px !important;
-        box-shadow: 0 4px 12px rgba(23, 23, 23, .9) !important;
-        margin-left: 0px !important;
-      }
-      ${STRING_HTML.search} div[role="list"],
-      ${STRING_HTML.search} div[role="listitem"],
-      ${STRING_HTML.search} #appbar a[role="tab"],
-      ${STRING_HTML.search} #rso span,
-      ${STRING_HTML.search} #botstuff {
-        padding: 8px !important;
-      }
-      ${STRING_HTML.search} div[role="navigation"] [selected] {
-        background-color: #090 !important;
-        border-radius: 8px !important;
-        box-shadow: 0 4px 12px rgba(23, 23, 23, .9) !important;
-      }
-      ${STRING_HTML.search} div[role="listitem"] {
-        margin: 0px !important;
-      }
-      ${STRING_HTML.search} #rso span,
-      ${STRING_HTML.search} div[role="navigation"] span,
-      ${STRING_HTML.search} div[role="listitem"] span {
-        color: #000 !important;
-      }
-      ${STRING_HTML.search} div[role="navigation"] [selected] span {
-        border-bottom-color: #fff !important;
-        color: #fff !important;
-      }
-      ${STRING_HTML.search} cite {
-        color: green !important;
-      }
-      ${STRING_HTML.search} #center_col div[role="navigation"] {
-        background: #666 !important;
-      }
       ${STRING_HTML.search} #logoGoogle,
       ${STRING_HTML.search} #dateTimeContainer,
       ${STRING_HTML.search} #scalerContainer,
-      ${STRING_HTML.search} #controlContainer,
-      ${STRING_HTML.search} form div.WzNHm {
+      ${STRING_HTML.search} #controlContainer {
         display: none !important;
       }
       ${STRING_HTML.search} #brightnessContainer {
@@ -482,129 +440,8 @@
       ${STRING_HTML.search} #brightnessGrip:hover {
         opacity: 1;
       }
-      ${STRING_HTML.search} div.mjAqnb {
-        margin: 0px !important;
-      }
-      ${STRING_HTML.search} div.GG4mbd {
-        padding: 0px !important;
-      }
-      ${STRING_HTML.search} #searchform {
-        position: relative !important;
-        top: -10px !important;
-      }
-      ${STRING_HTML.search} #searchform,
-      ${STRING_HTML.search} #searchform > div.NDnoQ.P3mIxe {
-        background: #000 !important;
-      }
-      ${STRING_HTML.search} > #searchform {
-        margin-top: -2px !important;
-        top: 0 !important;
-      }
-      ${STRING_HTML.search} .RNNXgb {
-        background: #363840 !important;
-        border: none !important;
-        border-radius: 24px !important;
-      }
-      ${STRING_HTML.search} .RNNXgb:focus-within {
-        border-radius: 24px 24px 0px 0px !important;
-      }
-      ${STRING_HTML.search} .RNNXgb svg,
-      ${STRING_HTML.search} .RNNXgb textarea {
-        color: #fff !important;
-      }
-      ${STRING_HTML.search} .RNNXgb .XCTQH:hover svg {
-        color: #000 !important;
-      }
-      ${STRING_HTML.search} div.RNNXgb:hover,
-      ${STRING_HTML.search} div.RNNXgb:focus-within,
-      ${STRING_HTML.search} div.aajZCb {
-        background: #22242A !important;
-      }
-      ${STRING_HTML.search} .emcav.A8SBwf.pD4qTd,
-      ${STRING_HTML.search} #tsf > div:nth-child(1) > div {
-        transform: none !important;
-      }
       ${STRING_HTML.search} #cnt {
         background: rgba(0 0 0 / var(--search-results-bg-brightness)) !important;
-      }
-      ${STRING_HTML.search} > span.LoygGf,
-      ${STRING_HTML.search} > span.LoygGf.VHFyob {
-        height: 62px !important;
-      }
-      ${STRING_HTML.search} .xrOgrb {
-        padding-top: 0px !important;
-      }
-      ${STRING_HTML.search} .XDyW0e,
-      ${STRING_HTML.search} #footcnt,
-      ${STRING_HTML.search} #gb > div.gb_td.gb_0.gb_I > div,
-      ${STRING_HTML.search} div.logo,
-      ${STRING_HTML.search} picture > img,
-      ${STRING_HTML.search} #gb > div.gb_Ad.gb_6.gb_L > div,
-      ${STRING_HTML.search} #gb > div.gb_cd.gb_0.gb_I > div {
-        display: none !important;
-      }
-      ${STRING_HTML.search} #cnt > div.JryvJ > div,
-      ${STRING_HTML.search} .GLcBOb {
-        border-bottom: none !important;
-      }
-      ${STRING_HTML.search} #hdtb-sc {
-        margin-top: 30px !important;
-      }
-      ${STRING_HTML.search} #gbwa > div,
-      ${STRING_HTML.search} #gb > div.gb_z {
-        padding: 0 !important;
-      }
-      ${STRING_HTML.search} #gbwa > div > a:hover {
-        background-color: #181A1B !important;
-        border: 1px solid #333 !important;
-        color: #FFF !important;
-      }
-      ${STRING_HTML.search} .gb_Aa {
-        height: 40px !important;
-        position: relative !important;
-        top: -4px !important;
-        width: 40px !important;
-      }
-      ${STRING_HTML.search} .sfbg {
-        opacity: 0 !important;
-      }
-      ${STRING_HTML.search} .sfbg,
-      ${STRING_HTML.search} #pTwnEc,
-      ${STRING_HTML.search} .appbar {
-        background: transparent !important;
-      }
-      ${STRING_HTML.search} #tsf > div:nth-child(1) > div {
-        width: auto !important;
-      }
-      ${STRING_HTML.search} div.eIPGRd span {
-        color: #fff !important;
-      }
-      ${STRING_HTML.search} div.eIPGRd:hover span {
-        color: #000 !important;
-        text-shadow: none !important;
-      }
-      ${STRING_HTML.search} .jOAHU {
-        border-left: none !important;
-      }
-      ${STRING_HTML.search} div.dodTBe {
-        height: auto !important;
-        min-height: 0 !important;
-      }
-      ${STRING_HTML.search} .bzXtMb {
-        max-width: 100vw !important;
-      }
-      ${STRING_HTML.search} .zLSRge {
-        border-bottom: none !important;
-      }
-      ${STRING_HTML.search} div.RDmXvc.Jzkafd.LrrQLb {
-        margin: 0px !important;
-        padding: 0px !important;
-      }
-      ${STRING_HTML.search} div.aajZCb {
-        border: none !important;
-      }
-      ${STRING_HTML.search} .A8SBwf {
-        margin-left: 0px !important;
       }
     `);
 
@@ -717,7 +554,6 @@
     digital: { interval: null },
   };
 
-  // References to nodes inside the clock's closed shadow root (document queries can't reach them)
   let clockRefs = {};
 
   const setLogoCss = makeStyle();
@@ -1429,6 +1265,7 @@
     #downLogo {
       color: #FFF;
       cursor: pointer;
+      margin-right: 8px;
       opacity: .7;
       text-shadow: 1px 1px 2px #000;
       width: 22px;
@@ -2577,7 +2414,7 @@
     if (draggable) {
       restorePosition(el, 'controlContainer');
     } else {
-      ['position', 'left', 'top', 'transform'].forEach(p => el.style[p] = '');
+      ['position', 'left', 'top', 'transform'].forEach(p => {el.style[p] = ''});
       el.classList.remove('dragged');
     }
   };
