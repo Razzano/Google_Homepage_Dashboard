@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.22
+// @version      2.8.23
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
@@ -50,6 +50,7 @@
 
   const STRING_HTML = {
     main: 'html[itemtype="http://schema.org/WebPage"]',
+    // Every custom search-page rule uses `search`, so setting [data-default-view] on <html> switches them all off at once
     search: 'html[itemtype="http://schema.org/SearchResultsPage"]:not([data-default-view]) > body#gsr',
     searchBase: 'html[itemtype="http://schema.org/SearchResultsPage"] > body#gsr',
     searchDefault: 'html[itemtype="http://schema.org/SearchResultsPage"][data-default-view] > body#gsr',
@@ -375,6 +376,57 @@
     `);
 
     GM_addStyle(`
+      ${STRING_HTML.searchBase} #searchform {
+        height: 52px !important;
+        padding: 0 !important;
+        position: fixed !important;
+        top: 0px !important;
+        z-index: 999 !important;
+      }
+      ${STRING_HTML.searchBase} #searchform,
+      ${STRING_HTML.searchBase} #searchform > div.NDnoQ.P3mIxe {
+        background: #363840 !important;
+      }
+      ${STRING_HTML.searchBase} .emcav.A8SBwf.pD4qTd,
+      ${STRING_HTML.searchBase} #tsf > div:nth-child(1) > div {
+        transform: none !important;
+      }
+      ${STRING_HTML.searchBase} .RNNXgb {
+        background: #363840 !important;
+        border: none !important;
+        border-radius: 24px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .5) !important;
+      }
+      ${STRING_HTML.searchBase} .RNNXgb:focus-within {
+        border-radius: 24px 24px 0px 0px !important;
+      }
+      ${STRING_HTML.searchBase} div.RNNXgb:hover,
+      ${STRING_HTML.searchBase} div.RNNXgb:focus-within,
+      ${STRING_HTML.searchBase} div.aajZCb {
+        background: #22242A !important;
+      }
+      ${STRING_HTML.searchBase} .zLSRge {
+        border-bottom: none !important;
+      }
+      ${STRING_HTML.searchBase} .xtSCL {
+        border: none !important;
+      }
+      ${STRING_HTML.searchBase} div.aajZCb {
+        border: none !important;
+      }
+      ${STRING_HTML.searchBase} #gsr > div:nth-child(8) > div {
+        z-index: 999 !important;
+      }
+      ${STRING_HTML.searchBase} > span.LoygGf,
+      ${STRING_HTML.searchBase} > span.LoygGf.VHFyob {
+        height: 62px !important;
+      }
+      ${STRING_HTML.searchBase} #main {
+        margin-top: -26px !important;
+      }
+    `);
+
+    GM_addStyle(`
       ${STRING_HTML.search} #logoGoogle,
       ${STRING_HTML.search} #dateTimeContainer,
       ${STRING_HTML.search} #scalerContainer,
@@ -385,6 +437,7 @@
         align-items: center;
         background: #363840;
         border-radius: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
         display: flex;
         height: 50px;
         left: 0px;
@@ -554,6 +607,7 @@
     digital: { interval: null },
   };
 
+  // References to nodes inside the clock's closed shadow root (document queries can't reach them)
   let clockRefs = {};
 
   const setLogoCss = makeStyle();
@@ -2414,7 +2468,7 @@
     if (draggable) {
       restorePosition(el, 'controlContainer');
     } else {
-      ['position', 'left', 'top', 'transform'].forEach(p => {el.style[p] = ''});
+      ['position', 'left', 'top', 'transform'].forEach(p => el.style[p] = '');
       el.classList.remove('dragged');
     }
   };
