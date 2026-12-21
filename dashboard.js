@@ -1,16 +1,17 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.18
+// @version      2.8.20
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
-// @include      /^https:\/\/www\.google\.(com?\.[a-z]{2}|[a-z]{2,3})\/(search.*|\?.*)?$/
+// @include      https://www.google.*/*
 // @icon         https://raw.githubusercontent.com/Razzano/Images/master/googleicon64.png
 // @grant        GM_addStyle
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @sandbox      JavaScript
 // @noframes
 // @downloadURL  https://update.greasyfork.org/scripts/593080/Google%20Homepage%20Dashboard.user.js
 // @updateURL    https://update.greasyfork.org/scripts/593080/Google%20Homepage%20Dashboard.meta.js
@@ -21,6 +22,8 @@
 //   • To open all Google App Links in new tabs, download Tampermonkey script:
 //     (view code) https://github.com/Razzano/Google_App_Links/blob/main/Open_in_New_Tab.js
 //     (install code) https://raw.githubusercontent.com/Razzano/Google_App_Links/main/Open_in_New_Tab.js
+//   • v2.8.20: The analog clock now lives inside a CLOSED Shadow DOM (see CLOCK_CSS and
+//     applyAnalogClock) so Dark Reader can't restyle the SVG. Don't use "@sandbox raw".
 // APPENDIX:
 //   • SHARED (Settings, wallpaper math, $el)  • SEARCH PAGE
 //   • MANUAL SETTINGS • CONSTANTS • HELPERS • OBJECT GROUPS • CSS • FORCE DARK THEME
@@ -31,6 +34,13 @@
 (() => {
 
   'use strict';
+
+  if (!/^https:\/\/www\.google\.(com?\.[a-z]{2}|[a-z]{2,3})\/(search.*|\?.*)?$/.test(location.href)) return;
+
+  // Keeps Google Lens window from closing after drag drop
+  /*['drop', 'dragleave'].forEach(t =>
+    window.addEventListener(t, e => { e.preventDefault(); e.stopImmediatePropagation(); }, true)
+  );*/
 
   const DEFAULTS = {
     SCALER_CONTAINER: true,
@@ -152,7 +162,7 @@
   const $qa = (sel, ctx = document) => Array.from(ctx?.querySelectorAll(sel) ?? []);
 
   const insertAfter = (newNode, ref) => {
-	   ref?.parentNode?.insertBefore(newNode, ref.nextSibling);
+    ref?.parentNode?.insertBefore(newNode, ref.nextSibling);
   };
 
   const removeDupes = (className) => {
@@ -161,7 +171,7 @@
     [...elements].slice(1).forEach(el => el.remove()); // Usage: removeDupes?.('aCal');
   };
 
-  const makeDraggable = (elmnt, storageKey, dragSelector = null, getInset = () => 0) => {
+  const makeDraggable = (elmnt, storageKey, dragSelector = null, getInset = () => 0, handle = elmnt) => {
     let startX, startY, startLeft, startTop;
     let isDragging = false;
     const dragMouseDown = (e) => {
@@ -206,7 +216,7 @@
       Settings.set(storageKey + '_left', elmnt.style.left);
     };
     elmnt.style.userSelect = 'none';
-    elmnt.addEventListener('mousedown', dragMouseDown);
+    handle.addEventListener('mousedown', dragMouseDown);
   };
 
   const restorePosition = (el, key) => {
@@ -317,6 +327,26 @@
         background-color: #fff !important;
         border-radius: 8px !important;
         box-shadow: 0 4px 12px rgba(23, 23, 23, .9) !important;
+        margin-left: 0px !important;
+      }
+      ${STRING_HTML.search} div[role="list"],
+      ${STRING_HTML.search} div[role="listitem"],
+      ${STRING_HTML.search} #appbar a[role="tab"],
+      ${STRING_HTML.search} #rso span,
+      ${STRING_HTML.search} #botstuff {
+        padding: 8px !important;
+      }
+      ${STRING_HTML.search} div[role="navigation"] [selected] {
+        background-color: #090 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 12px rgba(23, 23, 23, .9) !important;
+      }
+      ${STRING_HTML.search} div[role="listitem"] {
+        margin: 0px !important;
+      }
+      ${STRING_HTML.search} div[role="navigation"] [selected] span {
+        border-bottom-color: #fff !important;
+        color: #fff !important;
       }
       ${STRING_HTML.search} cite {
         color: green !important;
@@ -337,7 +367,7 @@
         left: 0px;
         top: 0px;
         width: fit-content;
-        z-index: 1002;
+        z-index: 1009;
       }
       ${STRING_HTML.search} #brightnessContainer > .button {
         background: none;
@@ -525,7 +555,7 @@
 // MANUAL DEFAULT SETTINGS  (home page)
 // =====================================================================================
 
-  const ENABLE_GOOGLE_DARK_THEME = true; // 1 OR true, 0 OR false
+  const ENABLE_GOOGLE_DARK_THEME = false; // 1 OR true, 0 OR false
 
   // Adjust Positioning of Clock Elements
   const BASE_SIZE = 360; // Clock diameter
@@ -620,6 +650,9 @@
     wallpaper: { timer: null },
     digital: { interval: null },
   };
+
+  // References to nodes inside the clock's closed shadow root (document queries can't reach them)
+  let clockRefs = {};
 
   const setLogoCss = makeStyle();
   const setLogoViewCss = makeStyle();
@@ -733,6 +766,187 @@
     { host: 'ibb', icon: ICONS.ibb32, titleKey: 'ibbTitle' }, { host: 'github', icon: ICONS.github32, titleKey: 'githubTitle' },
   ];
 
+// =====================================================================================
+// CLOCK CSS
+// =====================================================================================
+
+  const CLOCK_CSS = `
+    :host {
+      --numeral-top: rgba(0 0 0 / 1);
+      --numeral-bottom: rgba(0 0 0 / 1);
+      --tick-hourmark: rgba(0 0 0 / .7);
+      --tick-secondmark: rgba(0 0 0 / .3);
+    }
+    .clock-elem {
+      opacity: var(--analog-clock-opacity) !important;
+    }
+    .hidden {
+      display: none;
+    }
+    .Analog-Bigclock {
+      align-self: center;
+      cursor: move;
+      flex-shrink: 0;
+      height: var(--clock-size);
+      margin: 0 auto;
+      stroke: none;
+      width: var(--clock-size);
+      --face-inner: #bbb;
+      --face-outer: #fff;
+    }
+    .Analog-Bigclock.dark {
+      --face-inner: #2c3e50;
+      --face-outer: #1a252f;
+    }
+    .Analog {
+      height: 100%;
+      overflow: visible;
+      width: 100%;
+    }
+    .Analog-Ticks {
+      filter: drop-shadow(0px 0px 2px #000);
+    }
+    .Analog-Number {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 8px;
+      font-weight: 500;
+      paint-order: stroke fill;
+      stroke: none;
+      filter: drop-shadow(1px 1px 1px #666);
+    }
+    .Analog-Bigclock.dark .Analog-Number {
+      fill: #fff;
+    }
+    .Analog-Second-Hand,
+    .Analog-Minute-Hand,
+    .Analog-Hour-Hand {
+      transform-origin: 50% 50%;
+    }
+    .Analog-Second-Hand {
+      fill: #b50000;
+      stroke: maroon;
+      stroke-width: .25;
+      transform: rotate(var(--secondDeg));
+    }
+    .Analog-Second-Needle {
+      fill: #b50000;
+      stroke-linejoin: round;
+      stroke-width: .20;
+    }
+    .Analog-Second-Tail {
+      stroke: #b50000;
+      stroke-linecap: round;
+      stroke-width: .35;
+    }
+    .Analog-Second-Counter {
+      fill: #b50000;
+      stroke: #b50000;
+      stroke-width: .35;
+    }
+    .Analog-Minute-Hand {
+      fill: #000;
+      filter: drop-shadow(1px 1px 2px #666);
+      stroke: #000;
+      stroke-linejoin: round;
+      stroke-width: .30;
+      transform: rotate(var(--minuteDeg));
+    }
+    .Analog-Bigclock.dark .Analog-Minute-Hand {
+      fill: #f3f6f8;
+      stroke: #bcc5cd;
+    }
+    .Analog-Hour-Hand {
+      fill: #000;
+      filter: drop-shadow(1px 1px 2px #666);
+      stroke: #000;
+      stroke-linejoin: round;
+      stroke-width: .5;
+      transform: rotate(var(--hourDeg));
+    }
+    .Analog-Bigclock.dark .Analog-Hour-Hand {
+      fill: #eef2f5;
+      stroke: #aeb7c0;
+    }
+    #dayBannerBg {
+      filter: drop-shadow(1px 1px 4px #000);
+      stroke-width: .1;
+    }
+    .Analog-MonthDateText {
+      color: #000;
+      fill: #000;
+      filter: drop-shadow(1px 1px 1px #666);
+      font: 400 6px "Segoe UI", sans-serif;
+    }
+    .Analog-Bigclock.dark .Analog-MonthDateText {
+      color: #FFF;
+      fill: #FFF;
+    }
+    .Analog-timeText {
+      color: #000;
+      fill: #000;
+      filter: drop-shadow(1px 1px 1px #666);
+      font: 400 7px "Segoe UI", sans-serif;
+    }
+    .Analog-Bigclock.dark .Analog-timeText {
+      color: #FFF;
+      fill: #FFF;
+      filter: drop-shadow(1px 1px 1px #666);
+    }
+    .Analog-AMPMText {
+      color: #000;
+      fill: #000;
+      filter: drop-shadow(1px 1px 1px #666);
+      font: 400 4px "Segoe UI", sans-serif;
+    }
+    .Analog-Bigclock.dark .Analog-AMPMText {
+      color: #FFF;
+      fill: #fff;
+    }
+    .Analog-HubOuter {
+      fill: #ccc;
+      filter: drop-shadow(1px 1px 2px #666);
+      stroke: #fff;
+      stroke-width: .1;
+    }
+    .Analog-HubInner {
+      fill: #b50000;
+      stroke: maroon;
+      stroke-width: .2;
+    }
+    .Analog-HubPin {
+      fill: #fff;
+      stroke: #000;
+      stroke-width: .1;
+    }
+    .Analog-HubHighlight {
+      fill: rgba(255 255 255 / .75);
+    }
+    .Analog-BezelInner {
+      filter: drop-shadow(1px 1px 3px #000);
+    }
+    .Analog-BezelShadow {
+      stroke: rgba(0 0 0 / .14);
+      stroke-width: .9;
+    }
+    .Analog-BezelHighlight {
+      stroke: rgba(255 255 255 / .85);
+      stroke-width: .18;
+    }
+    /* ---------- CONTROLS GROUP ---------- */
+    #controlsGroup {
+      cursor: pointer;
+      opacity: 1 !important;
+      pointer-events: all !important;
+    }
+    #controlsGroup > image:hover {
+      opacity: 1;
+      filter: drop-shadow(1px 1px 3px #000);
+    }
+    .controls-img {
+      opacity: 1;
+    }
+  `;
+
   GM_addStyle(`
     /* ---------- GOOGLE MAIN PAGE ---------- */
     ${STRING_HTML.main} .disabled {
@@ -741,6 +955,7 @@
       pointer-events: none !important;
     }
     ${STRING_HTML.main} .hidden,
+    ${STRING_HTML.main} [jsname="NlVIob"],
     ${STRING_HTML.main} div.o3j99.n1xJcf.CoM3Df > a.w5hRs,
     ${STRING_HTML.main} header#gb > div.gb_Q.gb_6.gb_Vf.gb_3f > div:nth-child(2) > a,
     ${STRING_HTML.main} header#gb > div.gb_Ad.gb_6.gb_L,
@@ -760,8 +975,13 @@
     ${STRING_HTML.main} div.RNNXgb svg.hWdRGb,
     ${STRING_HTML.main} div.plsC5e.RqyYHe div.dRYYxd > div.GtQXf > button,
     ${STRING_HTML.main} #ow20 > span > button > span,
-    ${STRING_HTML.main}  form div.UUbT9.EyBRub > div:nth-child(6) > div {
+    ${STRING_HTML.main} form div.UUbT9.EyBRub > div:nth-child(6) > div {
       display: none !important;
+    }
+    ${STRING_HTML.main} div.RNNXgb > div.M8H8pb > c-wiz > div.NzSfif,
+    ${STRING_HTML.main} div.RNNXgb > c-wiz > div.NzSfif {
+      filter: invert(1) !important;
+      text-shadow: none !important;
     }
     ${STRING_HTML.main} header#gb a {
       color: #FFF !important;
@@ -875,7 +1095,7 @@
       font-weight: var(--Oycjt);
       left: calc(27px + 50dvw) !important;
       position: absolute !important;
-      top: 464px !important;
+      top: 486px !important;
     }
     ${STRING_HTML.main} #toggleLinksInNewTabBtn {
       background: rgba(0 0 0 / .05);
@@ -937,8 +1157,11 @@
     ${STRING_HTML.main} div.aajZCb span {
       color: #fff !important;
     }
-    ${STRING_HTML.main} div.aajZCb div.eIPGRd:hover span {
-      color: #000 !important;
+    ${STRING_HTML.main} div.aajZCb li:hover {
+      filter: invert(1) !important;
+    }
+    ${STRING_HTML.main} div.aajZCb li:hover span {
+      /*filter: invert(1) !important;*/
     }
     ${STRING_HTML.main} g-popup > div.CcNe6e > div:hover {
       background: #22242A !important;
@@ -961,12 +1184,6 @@
     }
     ${STRING_HTML.main} #sI1XGe {
       max-height: 270px !important;
-    }
-    ${STRING_HTML.main} #dialog {
-      z-index: 999999 !important;
-    }
-    ${STRING_HTML.main} #dragDropArea {
-      z-index: 999999 !important;
     }
     ${STRING_HTML.main} div.CHnH1d div.elRzpc {
       background: rgba(0 0 0 / .05) !important;
@@ -1006,17 +1223,11 @@
     .grip:hover {
       opacity: 1;
     }
-    /* ---------- ANALOG CLOCK ---------- */
+    /* ---------- ANALOG CLOCK (host only; clock internals are in CLOCK_CSS) ---------- */
     #analogClockContainer {
       left: 23px;
       position: fixed;
       top: 104px;
-    }
-    #analogClockContainer .clock-elem {
-      opacity: var(--analog-clock-opacity) !important;
-    }
-    #analogClockContainer .hidden {
-      display: none;
     }
     .ClockContainer {
       align-items: center;
@@ -1029,173 +1240,6 @@
       top: 100px;
       user-select: none;
       z-index: 989;
-    }
-    .Analog-Bigclock {
-      align-self: center;
-      cursor: move;
-      flex-shrink: 0;
-      height: var(--clock-size);
-      margin: 0 auto;
-      stroke: none;
-      width: var(--clock-size);
-      --face-inner: #bbb;
-      --face-outer: #fff;
-    }
-    .Analog-Bigclock.dark {
-      --face-inner: #2c3e50;
-      --face-outer: #1a252f;
-    }
-    .Analog {
-      height: 100%;
-      overflow: visible;
-      width: 100%;
-    }
-    .Analog-Ticks {
-      filter: drop-shadow(0px 0px 2px #000);
-    }
-    .Analog-Number {
-      font-family: "Segoe UI", sans-serif;
-      font-size: 8px;
-      font-weight: 500;
-      paint-order: stroke fill;
-      stroke: none;
-      filter: drop-shadow(1px 1px 1px #666);
-    }
-    .Analog-Bigclock.dark .Analog-Number {
-      fill: #fff;
-    }
-    .Analog-Second-Hand,
-    .Analog-Minute-Hand,
-    .Analog-Hour-Hand {
-      transform-origin: 50% 50%;
-    }
-    .Analog-Second-Hand {
-      fill: #b50000;
-      stroke: maroon;
-      stroke-width: .25;
-      transform: rotate(var(--secondDeg));
-    }
-    .Analog-Second-Needle {
-      fill: #b50000;
-      stroke-linejoin: round;
-      stroke-width: .20;
-    }
-    .Analog-Second-Tail {
-      stroke: #b50000;
-      stroke-linecap: round;
-      stroke-width: .35;
-    }
-    .Analog-Second-Counter {
-      fill: #b50000;
-      stroke: #b50000;
-      stroke-width: .35;
-    }
-    .Analog-Minute-Hand {
-      fill: #000;
-      filter: drop-shadow(1px 1px 2px #666);
-      stroke: #000;
-      stroke-linejoin: round;
-      stroke-width: .30;
-      transform: rotate(var(--minuteDeg));
-    }
-    .Analog-Bigclock.dark .Analog-Minute-Hand {
-      fill: #f3f6f8;
-      stroke: #bcc5cd;
-    }
-    .Analog-Hour-Hand {
-      fill: #000;
-      filter: drop-shadow(1px 1px 2px #666);
-      stroke: #000;
-      stroke-linejoin: round;
-      stroke-width: .5;
-      transform: rotate(var(--hourDeg));
-    }
-    .Analog-Bigclock.dark .Analog-Hour-Hand {
-      fill: #eef2f5;
-      stroke: #aeb7c0;
-    }
-    :root {
-      --numeral-top: rgba(0 0 0 / 1);
-      --numeral-bottom: rgba(0 0 0 / 1);
-      --tick-hourmark: rgba(0 0 0 / .7);
-      --tick-secondmark: rgba(0 0 0 / .3);
-    }
-    #dayBannerBg {
-      filter: drop-shadow(1px 1px 4px #000);
-      stroke-width: .1;
-    }
-    .Analog-MonthDateText {
-      color: #000;
-      fill: #000;
-      filter: drop-shadow(1px 1px 1px #666);
-      font: 400 6px "Segoe UI", sans-serif;
-    }
-    .Analog-Bigclock.dark .Analog-MonthDateText {
-      color: #FFF;
-      fill: #FFF;
-    }
-    .Analog-timeText {
-      color: #000;
-      fill: #000;
-      filter: drop-shadow(1px 1px 1px #666);
-      font: 400 7px "Segoe UI", sans-serif;
-    }
-    .Analog-Bigclock.dark .Analog-timeText {
-      color: #FFF;
-      fill: #FFF;
-      filter: drop-shadow(1px 1px 1px #666);
-    }
-    .Analog-AMPMText {
-      color: #000;
-      fill: #000;
-      filter: drop-shadow(1px 1px 1px #666);
-      font: 400 4px "Segoe UI", sans-serif;
-    }
-    .Analog-Bigclock.dark .Analog-AMPMText {
-      color: #FFF;
-      fill: #fff;
-    }
-    .Analog-HubOuter {
-      fill: #ccc;
-      filter: drop-shadow(1px 1px 2px #666);
-      stroke: #fff;
-      stroke-width: .1;
-    }
-    .Analog-HubInner {
-      fill: #b50000;
-      stroke: maroon;
-      stroke-width: .2;
-    }
-    .Analog-HubPin {
-      fill: #fff;
-      stroke: #000;
-      stroke-width: .1;
-    }
-    .Analog-HubHighlight {
-      fill: rgba(255 255 255 / .75);
-    }
-    .Analog-BezelInner {
-      filter: drop-shadow(1px 1px 3px #000);
-    }
-    .Analog-BezelShadow {
-      stroke: rgba(0 0 0 / .14);
-      stroke-width: .9;
-    }
-    .Analog-BezelHighlight {
-      stroke: rgba(255 255 255 / .85);
-      stroke-width: .18;
-    }
-    /* ---------- CONTROLS GROUP ---------- */
-    #analogClockContainer #controlsGroup {
-      cursor: pointer;
-      opacity: 1 !important;
-    }
-    #controlsGroup > image:hover {
-      opacity: 1;
-      filter: drop-shadow(1px 1px 3px #000);
-    }
-    .controls-img {
-      opacity: 1;
     }
     /* ---------- CONTROL CONTAINER ---------- */
     #controlContainer ::-webkit-inner-spin-button,
@@ -1878,9 +1922,6 @@
       #analogClockContainer {
         pointer-events: ${enabled ? 'all' : 'none'} !important;
       }
-      #analogClockContainer #controlsGroup {
-        pointer-events: all !important;
-      }
     `);
   };
 
@@ -2043,6 +2084,7 @@
     if (!Settings.get('analogClock', true)) return;
     stopAnalogClock();
     $id('analogClockContainer')?.remove();
+    clockRefs = {};
     let smooth = Settings.get('smoothSecondHand', true);
     let lastSecond = -1;
     let lastTextKey = '';
@@ -2149,8 +2191,13 @@
     setTheme(Settings.get('clockDarkTheme', true));
     themeImg.onclick = () => setTheme(!Settings.get('clockDarkTheme', true));
 
-    const analogClockContainer = $el('div', { id: 'analogClockContainer', className: 'ClockContainer' }, Clock);
-    makeDraggable(analogClockContainer, 'analogClockContainer', '.Analog-Bigclock', () => analogClockContainer.offsetWidth * 0.0255);
+    const analogClockContainer = $el('div', { id: 'analogClockContainer', className: 'ClockContainer' });
+    const shadow = analogClockContainer.attachShadow({ mode: 'closed' });
+    shadow.append($el('style', { textContent: CLOCK_CSS }), Clock);
+    clockRefs = { Clock, controlsGroup };
+
+    makeDraggable(analogClockContainer, 'analogClockContainer', '.Analog-Bigclock',
+      () => analogClockContainer.offsetWidth * 0.0255, Clock);
     restorePosition(analogClockContainer, 'analogClockContainer');
     BODY.prepend(analogClockContainer);
 
@@ -2229,6 +2276,7 @@
       stopAnalogClock();
       Settings.set('analogClock', false);
       $id('analogClockContainer')?.remove();
+      clockRefs = {};
     } else {
       Settings.set('analogClock', true);
       applyAnalogClock();
@@ -2348,12 +2396,14 @@
     let currentPercent = clampPercent(Settings.get('clockSizePercent', 100));
     const setClockPercentage = (percent, syncInput = true) => {
       currentPercent = clampPercent(percent);
-      $q('.Analog-Bigclock')?.style.setProperty('--clock-size', clockPx(currentPercent));
+      clockRefs.Clock?.style.setProperty('--clock-size', clockPx(currentPercent));
       if (syncInput) percentageDisplay.value = `${currentPercent}%`;
       Settings.set('clockSizePercent', currentPercent);
     };
     const toggleControls = () => {
-      const hidden = $id('controlsGroup').classList.toggle('hidden');
+      const group = clockRefs.controlsGroup;
+      if (!group) return;
+      const hidden = group.classList.toggle('hidden');
       Settings.set('controlsPanel', !hidden);
       $id('panel32Img').src = hidden ? ICONS.nopanel32 : ICONS.panel32;
     };
@@ -2510,6 +2560,23 @@
   });
   window.addEventListener('pageshow', restartAnalogClockIfStale);
   window.addEventListener('focus', restartAnalogClockIfStale);
+
+  const setDarkReaderFilterFixCss = makeStyle();
+  let drFilterActive = false;
+  const syncDarkReaderFilterFix = () => {
+    const active = /invert/.test(getComputedStyle(document.documentElement).filter);
+    if (active === drFilterActive) return;
+    drFilterActive = active;
+    setDarkReaderFilterFixCss(active ? '#analogClockContainer { filter: invert(1) hue-rotate(180deg) !important; }' : '');
+  };
+  let drSyncFrame = 0;
+  const queueDarkReaderSync = () => {
+    cancelAnimationFrame(drSyncFrame);
+    drSyncFrame = requestAnimationFrame(syncDarkReaderFilterFix);
+  };
+  new MutationObserver(queueDarkReaderSync).observe(document.documentElement, { attributes: true, childList: true });
+  if (document.head) new MutationObserver(queueDarkReaderSync).observe(document.head, { childList: true });
+  syncDarkReaderFilterFix();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
