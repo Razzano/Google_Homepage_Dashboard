@@ -37,10 +37,8 @@
 
   if (!/^https:\/\/www\.google\.(com?\.[a-z]{2}|[a-z]{2,3})\/(search.*|\?.*)?$/.test(location.href)) return;
 
-  // Keeps Google Lens window from closing after drag drop
-  /*['drop', 'dragleave'].forEach(t =>
-    window.addEventListener(t, e => { e.preventDefault(); e.stopImmediatePropagation(); }, true)
-  );*/
+  /* Keeps Google Lens window from closing after drag drop */
+  // ['drop', 'dragleave'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); e.stopImmediatePropagation(); }, true));
 
   const DEFAULTS = {
     SCALER_CONTAINER: true,
@@ -50,7 +48,6 @@
 
   const STRING_HTML = {
     main: 'html[itemtype="http://schema.org/WebPage"]',
-    // Every custom search-page rule uses `search`, so setting [data-default-view] on <html> switches them all off at once
     search: 'html[itemtype="http://schema.org/SearchResultsPage"]:not([data-default-view]) > body#gsr',
     searchBase: 'html[itemtype="http://schema.org/SearchResultsPage"] > body#gsr',
     searchDefault: 'html[itemtype="http://schema.org/SearchResultsPage"][data-default-view] > body#gsr',
@@ -297,7 +294,7 @@
         }, $el('path', { d: 'M 2 7 H 14 V 9 H 2 Z' }))
       );
       document.body.prepend(container);
-      makeDraggable(container, 'brightnessContainer', '#brightnessGrip'); // Grip for dragging option
+      makeDraggable(container, 'brightnessContainer', '#brightnessGrip');
       restorePosition(container, 'brightnessContainer');
       apply();
     };
@@ -314,7 +311,7 @@
       let downX = 0, downY = 0;
       btn.addEventListener('mousedown', (e) => { downX = e.clientX; downY = e.clientY; });
       btn.addEventListener('click', (e) => {
-        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 4) return; // It was a drag, not a click
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 4) return;
         defaultView = !defaultView;
         Settings.set('searchDefaultView', defaultView);
         document.documentElement.toggleAttribute('data-default-view', defaultView);
@@ -888,7 +885,6 @@
       stroke: rgba(255 255 255 / .85);
       stroke-width: .18;
     }
-    /* ---------- CONTROLS GROUP ---------- */
     #controlsGroup {
       cursor: pointer;
       opacity: 1 !important;
@@ -904,7 +900,6 @@
   `;
 
   GM_addStyle(`
-    /* ---------- GOOGLE MAIN PAGE ---------- */
     ${STRING_HTML.main} .disabled {
       cursor: default;
       opacity: 0.3 !important;
@@ -1116,9 +1111,6 @@
     ${STRING_HTML.main} div.aajZCb li:hover {
       filter: invert(1) !important;
     }
-    ${STRING_HTML.main} div.aajZCb li:hover span {
-      /*filter: invert(1) !important;*/
-    }
     ${STRING_HTML.main} g-popup > div.CcNe6e > div:hover {
       background: #22242A !important;
     }
@@ -1166,7 +1158,6 @@
       top: 530px;
       transform: translateX(-50%);
     }
-    /* ---------- VIEW CONTAINERS ---------- */
     .grip {
       color: transparent;
       cursor: move;
@@ -1179,7 +1170,6 @@
     .grip:hover {
       opacity: 1;
     }
-    /* ---------- ANALOG CLOCK (host only; clock internals are in CLOCK_CSS) ---------- */
     #analogClockContainer {
       left: 23px;
       position: fixed;
@@ -1197,7 +1187,6 @@
       user-select: none;
       z-index: 989;
     }
-    /* ---------- CONTROL CONTAINER ---------- */
     #controlContainer ::-webkit-inner-spin-button,
     #controlContainer ::-webkit-outer-spin-button {
       display: none;
@@ -1341,7 +1330,6 @@
       filter: drop-shadow(0px 0px 3px #000);
       opacity: 1;
     }
-    /* ---------- SCALER CONTAINER ---------- */
     #scalerContainer ::-webkit-inner-spin-button,
     #scalerContainer ::-webkit-outer-spin-button {
       display: none;
@@ -1428,7 +1416,6 @@
     #scalerContainer > #digitalCalBtn {
       margin-right: 0px;
     }
-    /* ---------- DATE/TIME CONTAINER ---------- */
     #digCalBtn {
       display: none;
     }
@@ -1463,7 +1450,6 @@
       color: #FFF;
       text-shadow: 1px 1px 2px #000;
     }
-    /* ---------- LOGOS ---------- */
     #logoGoogle {
       filter: drop-shadow(0 4px 12px rgba(0 0 0 / .3));
       height: auto;
@@ -1474,7 +1460,6 @@
       right: auto;
       z-index: 989;
     }
-    /* ---------- DEVELOPER LOCALE TESTING ---------- */
     #testingLocalePINPopup {
       align-items: center;
       background: rgba(0 0 0 / .45);
