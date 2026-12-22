@@ -384,6 +384,9 @@
       ${STRING_HTML.searchBase} #searchform > div.NDnoQ.P3mIxe {
         background: #363840 !important;
       }
+      ${STRING_HTML.searchBase} form#tsf {
+        max-width: 1148px !important;
+      }
       ${STRING_HTML.searchBase} .emcav.A8SBwf.pD4qTd,
       ${STRING_HTML.searchBase} #tsf > div:nth-child(1) > div {
         transform: none !important;
