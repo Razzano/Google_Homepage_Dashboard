@@ -37,7 +37,7 @@
 
   if (!/^https:\/\/www\.google\.(com?\.[a-z]{2}|[a-z]{2,3})\/(search.*|\?.*)?$/.test(location.href)) return;
 
-  /* Keeps Google Lens window from closing after drag drop */
+  // Keeps Google Lens window from closing after drag drop
   // ['drop', 'dragleave'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); e.stopImmediatePropagation(); }, true));
 
   const DEFAULTS = {
@@ -604,7 +604,6 @@
     digital: { interval: null },
   };
 
-  // References to nodes inside the clock's closed shadow root (document queries can't reach them)
   let clockRefs = {};
 
   const setLogoCss = makeStyle();
