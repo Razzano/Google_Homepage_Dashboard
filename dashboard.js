@@ -303,7 +303,7 @@
       if ($id('defaultBtn')) return;
       const btn = $el('button', { id: 'defaultBtn', type: 'button' });
       const refresh = () => {
-        btn.textContent = defaultView ? 'Custom View' : 'Default View';
+        btn.textContent = defaultView ? 'Wallpaper BG' : 'Default BG';
         btn.title = defaultView
           ? '• Click to return to the custom styled view\n• Drag to move'
           : '• Click to show the original Google view\n• Drag to move';
@@ -353,14 +353,14 @@
         font-family: "Segoe UI", sans-serif;
         font-size: 16px;
         height: 50px;
-        left: auto;
-        right: 250px;
+        left: 1638px;
+        right: auto;
         margin: 0;
-        padding: 0 18px;
+        padding: 0px;
         position: fixed;
         text-align: center;
-        top: 64px;
-        width: 130px;
+        top: 0px;
+        width: 124px;
         z-index: 99999;
       }
       ${STRING_HTML.searchBase} #defaultBtn:hover {
@@ -375,14 +375,14 @@
     GM_addStyle(`
       ${STRING_HTML.searchBase} #searchform {
         height: 52px !important;
-        padding: 0 !important;
+        padding: 0px 0px 4px 0px !important;
         position: fixed !important;
         top: 0px !important;
         z-index: 999 !important;
       }
       ${STRING_HTML.searchBase} #searchform,
       ${STRING_HTML.searchBase} #searchform > div.NDnoQ.P3mIxe {
-        background: #363840 !important;
+        background: #272930 !important;
       }
       ${STRING_HTML.searchBase} form#tsf {
         max-width: 1148px !important;
@@ -393,17 +393,31 @@
       }
       ${STRING_HTML.searchBase} .RNNXgb {
         background: #363840 !important;
-        border: none !important;
+        border: 1px solid transparent !important;
         border-radius: 24px !important;
         box-shadow: 0 2px 8px rgba(0, 0, 0, .5) !important;
+        height: 50px !important;
+      }
+      ${STRING_HTML.searchBase} .RNNXgb:hover {
+        border: 1px solid #666 !important;
       }
       ${STRING_HTML.searchBase} .RNNXgb:focus-within {
+        border: 1px solid #666 !important;
+        border-bottom: none !important;
         border-radius: 24px 24px 0px 0px !important;
       }
       ${STRING_HTML.searchBase} div.RNNXgb:hover,
       ${STRING_HTML.searchBase} div.RNNXgb:focus-within,
       ${STRING_HTML.searchBase} div.aajZCb {
         background: #22242A !important;
+      }
+      ${STRING_HTML.searchBase} #tsf div.RNNXgb > div.SDkEP > div.dRYYxd {
+        height: 48px !important;
+      }
+      ${STRING_HTML.searchBase} div.aajZCb {
+        border: 1px solid #666 !important;
+        border-top: none !important;
+        box-shadow: 0 4px 12px rgba(23, 23, 23, .9) !important;
       }
       ${STRING_HTML.searchBase} .zLSRge {
         border-bottom: none !important;
@@ -412,7 +426,8 @@
         border: none !important;
       }
       ${STRING_HTML.searchBase} div.aajZCb {
-        border: none !important;
+        border: 1px solid #666 !important;
+        border-top: none !important;
       }
       ${STRING_HTML.searchBase} #gsr > div:nth-child(8) > div {
         z-index: 999 !important;
@@ -440,7 +455,8 @@
         box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
         display: flex;
         height: 50px;
-        left: 0px;
+        left: 1788px;
+        right: auto;
         top: 0px;
         width: fit-content;
         z-index: 1009;
@@ -497,7 +513,6 @@
         background: rgba(0 0 0 / var(--search-results-bg-brightness)) !important;
       }
     `);
-
     waitFor('#searchform', build);
     waitFor('body', buildDefaultBtn);
   };
@@ -518,7 +533,7 @@
   const DAY_BANNER_WIDTH_PADDING = 1; // 0 default, +2 expands left/right
   const DAY_BANNER_HEIGHT_PADDING = -1; // 0 default, +2 expands top/bottom
   const DAY_BANNER_TEXT_TOP = 0; // +2 down, -2 up
-  const DATE_TEXT_TOP = 0; // +2 down, -2 up
+  const DATE_TEXT_TOP = 1; // +2 down, -2 up
   const TIME_TEXT_TOP = 0; // +2 down, -2 up
   const AMPM_TEXT_TOP = 0; // +2 down, -2 up
   const SECOND_HAND_FRAME_MS = 33; // smooth second hand redraw interval (33 ≈ 30fps, 0 = every frame)
@@ -550,7 +565,7 @@
   const LANG_SHORT = LOCALE.split('-')[0];
 
   const DAY_BANNER_FMT = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' });
-  const DATE_FMT = new Intl.DateTimeFormat(LOCALE, { month: 'short', day: '2-digit' });
+  const DATE_FMT = new Intl.DateTimeFormat(LOCALE, { month: 'short', day: '2-digit', year: 'numeric' });
   const TIME_FMT = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit', hour12: true });
   const DIGITAL_DATE_FMT = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const DIGITAL_TIME_SEC_FMT = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
@@ -930,6 +945,9 @@
     ${STRING_HTML.main} #ow20 > span > button > span,
     ${STRING_HTML.main} form div.UUbT9.EyBRub > div:nth-child(6) > div {
       display: none !important;
+    }
+    ${STRING_HTML.main} #gb > div.gb_z > a[aria-label="Sign in"] {
+      background: red !important;
     }
     ${STRING_HTML.main} div.RNNXgb > div.M8H8pb > c-wiz > div.NzSfif,
     ${STRING_HTML.main} div.RNNXgb > c-wiz > div.NzSfif {
