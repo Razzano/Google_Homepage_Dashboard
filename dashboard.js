@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.28
+// @version      2.8.29
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
@@ -65,7 +65,6 @@
     DRAG_CONTROL_CONTAINER: true,
   };
 
-  // Order = logo number (1-16); must match LOGO_CONFIG
   const LOGOS = ['google1', 'google2', 'world', 'search2', 'google3', 'google4', 'bulb', 'search1',
     'google5', 'google6', 'flag', 'face', 'eagle', 'monkey', 'globe', 'eyes'];
 
@@ -382,6 +381,9 @@
     if (Settings.get('wallpaperHost') === 'bing') refreshBing(paintSearchWallpaper);
 
     GM_addStyle(`
+      ${STRING_HTML.searchBase} * {
+        text-shadow: 2px 2px 4px #000;
+      }
       ${STRING_HTML.searchBase} #defaultBtn {
         background: #363840;
         border: none;
@@ -481,9 +483,6 @@
     `);
 
     GM_addStyle(`
-      ${STRING_HTML.search} * {
-        text-shadow: 2px 2px 4px #000;
-      }
       ${STRING_HTML.search} #logoGoogle,
       ${STRING_HTML.search} #dateTimeContainer,
       ${STRING_HTML.search} #scalerContainer,
@@ -2557,8 +2556,15 @@
 // =====================================================================================
 
   const init = () => {
-    const textArea = $id('ti6dpd');
-    if (textArea) textArea.placeholder = localizedString.placeholderText;
+    const textArea = $q('textarea[name="q"]');
+    if (textArea) {
+      const setPlaceholder = () => {
+        const text = localizedString.placeholderText;
+        if (textArea.placeholder !== text) textArea.placeholder = text;
+      };
+      setPlaceholder();
+      new MutationObserver(setPlaceholder).observe(textArea, { attributes: true, attributeFilter: ['placeholder'] });
+    }
     applyCurrentWallpaper();
     scheduleWallpaperUpdate();
     applyLogo(Settings.get('logoImageNum', 1));
