@@ -2556,15 +2556,6 @@
 // =====================================================================================
 
   const init = () => {
-    const textArea = $q('textarea[name="q"]');
-    if (textArea) {
-      const setPlaceholder = () => {
-        const text = localizedString.placeholderText;
-        if (textArea.placeholder !== text) textArea.placeholder = text;
-      };
-      setPlaceholder();
-      new MutationObserver(setPlaceholder).observe(textArea, { attributes: true, attributeFilter: ['placeholder'] });
-    }
     applyCurrentWallpaper();
     scheduleWallpaperUpdate();
     applyLogo(Settings.get('logoImageNum', 1));
@@ -2579,6 +2570,15 @@
     $qa('.scaler', $id('scalerContainer')).forEach(el => el.classList.toggle('disabled', !showClock));
     setClockOpacity(Settings.get('analogClockOpacity', ANALOG_CLOCK_OPACITY_DEFAULT));
     for (const key of Object.keys(DEFAULTS)) applySetting(key);
+    const textArea = $q('textarea[name="q"]');
+    if (textArea) {
+      const setPlaceholder = () => {
+        const text = localizedString.placeholderText;
+        if (textArea.placeholder !== text) textArea.placeholder = text;
+      };
+      setPlaceholder();
+      new MutationObserver(setPlaceholder).observe(textArea, { attributes: true, attributeFilter: ['placeholder'] });
+    }
   };
 
 // =====================================================================================
