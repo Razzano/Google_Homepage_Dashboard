@@ -1,12 +1,29 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.25
+// @version      2.8.28
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
 // @include      https://www.google.*/*
 // @icon         https://raw.githubusercontent.com/Razzano/Images/master/googleicon64.png
+// @resource     bulb     https://raw.githubusercontent.com/Razzano/My_Images/main/bulb.png
+// @resource     eagle    https://raw.githubusercontent.com/Razzano/My_Images/main/eagle.png
+// @resource     eyes     https://raw.githubusercontent.com/Razzano/My_Images/main/eyes.png
+// @resource     face     https://raw.githubusercontent.com/Razzano/My_Images/main/face.png
+// @resource     flag     https://raw.githubusercontent.com/Razzano/My_Images/main/flag.png
+// @resource     globe    https://raw.githubusercontent.com/Razzano/My_Images/main/globe.png
+// @resource     google1  https://raw.githubusercontent.com/Razzano/My_Images/main/google1.png
+// @resource     google2  https://raw.githubusercontent.com/Razzano/My_Images/main/google2.png
+// @resource     google3  https://raw.githubusercontent.com/Razzano/My_Images/main/google3.png
+// @resource     google4  https://raw.githubusercontent.com/Razzano/My_Images/main/google4.png
+// @resource     google5  https://raw.githubusercontent.com/Razzano/My_Images/main/google5.png
+// @resource     google6  https://raw.githubusercontent.com/Razzano/My_Images/main/google6.png
+// @resource     monkey   https://raw.githubusercontent.com/Razzano/My_Images/main/monkey.png
+// @resource     search1  https://raw.githubusercontent.com/Razzano/My_Images/main/search1.png
+// @resource     search2  https://raw.githubusercontent.com/Razzano/My_Images/main/search2.png
+// @resource     world    https://raw.githubusercontent.com/Razzano/My_Images/main/world.png
+// @grant        GM_getResourceURL
 // @grant        GM_addStyle
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -47,6 +64,10 @@
     CONTROL_CONTAINER: true,
     DRAG_CONTROL_CONTAINER: true,
   };
+
+  // Order = logo number (1-16); must match LOGO_CONFIG
+  const LOGOS = ['google1', 'google2', 'world', 'search2', 'google3', 'google4', 'bulb', 'search1',
+    'google5', 'google6', 'flag', 'face', 'eagle', 'monkey', 'globe', 'eyes'];
 
   const STRING_HTML = {
     main: 'html[itemtype="http://schema.org/WebPage"]',
@@ -104,20 +125,7 @@
 
   const WALLPAPERS = {
     github: 'https://raw.githubusercontent.com/Razzano/My_Wallpaper_Images/master/image',
-    ibb: 'https://i.ibb.co/',
-    images: {
-      1: 'nqqpD5vV', 2: 'N2ghpbyg', 3: 'hJrcmcSL', 4: 'x8zpWT0N', 5: 'wh14qStz', 6: 'NdCZSVzs', 7: 'yBpwcNQ1', 8: 'Xr37SNBV',
-      9: 'C3Zgc08Y', 10: 'PG2c2dT9', 11: 'nMbj7YxK', 12: 'Lzgbj01N', 13: 'GfMvNb1M', 14: 'hhQrGPj', 15: 'SXrbZ6q9', 16: 'HpXF12Wq',
-      17: 'G4m6ww4B', 18: 'Dx73gtB', 19: 'hxRzvG2Z', 20: 'nWhq1DM', 21: 'v4p4rZcf', 22: 'tTftHJ1b', 23: 'N6tR4Xxb', 24: 'XfdYrwHQ',
-      25: 'wZffdgsV', 26: 'mVYG75vH', 27: 'TxVSfQ60', 28: 'B5Y2f9W2', 29: 'DDQFgxR5', 30: 'V0TTMQx7', 31: 'yBWP54Rt', 32: '8gt1zNfT',
-      33: 'x8qbLzcT', 34: 'tT5S5617', 35: '6JYJYyyL', 36: 'kgsQRF2d', 37: 'qL2kZ9Cx', 38: 'LhzMW50z', 39: 'jvnXbbzK', 40: 'JJPQTnr',
-      41: 'PzGzxJKS', 42: 'LzStYHY7', 43: 'yFzWRFvd', 44: '1f0ZXrcj', 45: '5Xq48R9x', 46: 'wrdMKcwP', 47: 'Z6RtCxvz', 48: 'v82SrWg',
-      49: '4nQs54Pf', 50: '39dXTzcj', 51: 'ch7mVBLx', 52: 'DP3KyhPK',
-    },
-    url(num) {
-      const host = Settings.get('wallpaperHost', 'github');
-      return host === 'github' ? `${this.github}${num}.jpg` : `${this.ibb}${this.images[num]}/image${num}.jpg`;
-    }
+    url(num) { return `${this.github}${num}.jpg`; }
   };
 
   const isCustomHost = () => ['bing', 'file'].includes(Settings.get('wallpaperHost', 'github'));
@@ -473,6 +481,9 @@
     `);
 
     GM_addStyle(`
+      ${STRING_HTML.search} * {
+        text-shadow: 2px 2px 4px #000;
+      }
       ${STRING_HTML.search} #logoGoogle,
       ${STRING_HTML.search} #dateTimeContainer,
       ${STRING_HTML.search} #scalerContainer,
@@ -583,7 +594,7 @@
   const LONG_DAY_LOCALES = ['bn','de','pt','ru'];
   const _SECOND_MS = 1000;
   const _SECONDS_MS = 5000;
-  const IMAGE_COUNT = 18; // logos 0 (default) to 17
+  const IMAGE_COUNT = LOGOS.length + 1; // 0 = Google default, 1-16 = custom, 17 = no logo
   const MAX_ATTEMPTS = 40;
   const INTERVAL_MS = 200;
   const CLOCK_BTN_TIP = '• Left-click: Show/Hide Analog Clock\n• Shift + Left-click: 🔒 Clock position\n• Ctrl + Left-click: 🔓 Clock position';
@@ -697,22 +708,7 @@
 
   const ICONS = getICONS();
 
-  const IMAGES = {
-    github: 'https://raw.githubusercontent.com/Razzano/My_Images/main/',
-    ibb: 'https://i.ibb.co/',
-    images: {
-      1: 'google1', 2: 'google2', 3: 'world', 4: 'search2', 5: 'google3', 6: 'google4', 7: 'bulb', 8: 'search1',
-      9: 'google5', 10: 'google6', 11: 'flag', 12: 'face', 13: 'eagle', 14: 'monkey', 15: 'globe', 16: 'eyes',
-      17: undefined, 51: 'TMCbzH45/google1', 52: 'N8dvQ21/google2', 53: 'y9gns0g/world', 54: 'jvmTQX6J/search2',
-      55: 'YBdjTJMg/google3', 56: 'k2s1wg0h/google4', 57: 'nqQYvY9b/bulb', 58: '99L5BJkp/search1', 59: 'CKGqDHzn/google5',
-      60: 'TM9S5VXg/google6', 61: 'Q1WQxJ1/flag', 62: 'Txq5BXr2/face', 63: 'sJW6hkvw/eagle', 64: 'rKhh1VGF/monkey',
-      65: 'nsqttmjb/globe', 66: 'V0QSfJFb/eyes', 67: undefined,
-    },
-    url(num) {
-      const host = Settings.get('wallpaperHost', 'github');
-      return host !== 'ibb' ? `${this.github}${this.images[num]}.png` : `${this.ibb}${this.images[num + 50]}.png`;
-    }
-  };
+  const logoUrl = (num) => LOGOS[num - 1] ? GM_getResourceURL(LOGOS[num - 1]) : ''; // 17 = no logo
 
   const LOGO_CONFIG = {
     1: { top: '100px', transform: 'translateX(-50%)' }, 2: { top: '100px', transform: 'translateX(-50%)' },
@@ -767,10 +763,9 @@
     `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><text y="26" font-size="26">${e}</text></svg>`);
 
   const WALLPAPER_SITES = [
-    { host: 'ibb', icon: ICONS.ibb32, titleKey: 'ibbTitle' },
+    { host: 'github', icon: ICONS.github32, title: localizedTitle.githubTitle.split('\n')[0] },
     { host: 'bing', icon: ICONS.bingImg32, title: 'Bing daily wallpaper' },
     { host: 'file', icon: ICONS.myImg32, title: 'My image' },
-    { host: 'github', icon: ICONS.github32, titleKey: 'githubTitle' },
   ];
 
 // =====================================================================================
@@ -1280,7 +1275,7 @@
     #wallpaperToggler {
       cursor: pointer;
       height: 32px;
-      margin: 0px 4px;
+      margin: 0px 4px 0px 2px;
       opacity: .6;
       width: 32px;
     }
@@ -1756,7 +1751,7 @@
       }
     `);
     if (num !== 0) {
-      const src = IMAGES.url(num);
+      const src = logoUrl(num);
       if (src) {
         const logoCopy = $el('img', { id: 'logoGoogle', class: 'logo', src });
         logoCopy.style.cssText = `top: ${config.top}; transform: ${config.transform};`;
@@ -1773,9 +1768,10 @@
 
   const logoClick = (id) => {
     const current = Settings.get('logoImageNum', 1);
+    const total = IMAGE_COUNT + 1;
     const next = (id.includes('up') || id === 'buttonLogo')
-      ? (current + 1) % IMAGE_COUNT
-      : (current - 1 + IMAGE_COUNT) % IMAGE_COUNT;
+      ? (current + 1) % total
+      : (current - 1 + total) % total;
     applyLogo(next);
   };
 
@@ -2412,7 +2408,7 @@
     });
     const inputLogo = $el('input', {
       id: 'inputLogo', className: 'input logo', type: 'number', value: Settings.get('logoImageNum', 1),
-      title: localizedTitle.inputLogoTitle, oninput: handleLogoInput,
+      title: `0 - ${IMAGE_COUNT}`, oninput: handleLogoInput,
     });
     const downLogo = $el('button', {
       id: 'downLogo', className: 'button logo', textContent: localizedString.downLogoText,
@@ -3090,8 +3086,6 @@
         dateTimeTitle: 'انقر بالزر الأيسر 🠈 إظهار/إخفاء الثواني',
         digCalBtnTitle: 'انقر بالزر الأيسر 🠈 إظهار/إخفاء التقويم والوقت الرقمي',
         githubTitle: 'هذا هو موقع استضافة GitHub\nيتحول إلى موقع استضافة ImgBB',
-        ibbTitle: 'هذا هو موقع استضافة ImgBB\nيتحول إلى موقع استضافة GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'الحد الأدنى 30 - الحد الأقصى 200',
         scalerBtnDownTitle: 'تصغير بنسبة 5% في كل مرة',
@@ -3115,8 +3109,6 @@
         dateTimeTitle: 'বাম-ক্লিক 🠊 সেকেন্ড দেখান/লুকান',
         digCalBtnTitle: 'বাম-ক্লিক 🠊 ক্যালেন্ডার ও ডিজিটাল সময় দেখান/লুকান',
         githubTitle: 'এটি GitHub হোস্ট সাইট\nImgBB হোস্ট সাইটে টগল করে',
-        ibbTitle: 'এটি ImgBB হোস্ট সাইট\nGitHub হোস্ট সাইটে টগল করে',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'সর্বনিম্ন ৩০ - সর্বোচ্চ ২০০',
         scalerBtnDownTitle: '৫% বৃদ্ধিতে স্কেল কমান',
@@ -3140,8 +3132,6 @@
         dateTimeTitle: 'Levé kliknutí 🠊 Zobrazit/skrýt sekundy',
         digCalBtnTitle: 'Levé kliknutí 🠊 Zobrazit/skrýt kalendář a digitální čas',
         githubTitle: 'Toto je hostitelský web GitHub\nPřepíná na hostitelský web ImgBB',
-        ibbTitle: 'Toto je hostitelský web ImgBB\nPřepíná na hostitelský web GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Zmenšit o 5 %',
@@ -3165,8 +3155,6 @@
         dateTimeTitle: 'Venstreklik 🠊 Vis/skjul sekunder',
         digCalBtnTitle: 'Venstreklik 🠊 Vis/skjul kalender & digital tid',
         githubTitle: 'Dette er GitHub-hostwebstedet\nSkifter til ImgBB-hostwebstedet',
-        ibbTitle: 'Dette er ImgBB-hostwebstedet\nSkifter til GitHub-hostwebstedet',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Maks. 200',
         scalerBtnDownTitle: 'Skaler ned i 5 % trin',
@@ -3190,8 +3178,6 @@
         dateTimeTitle: 'Linksklick 🠊 Sekunden ein-/ausblenden',
         digCalBtnTitle: 'Linksklick 🠊 Kalender und Digitalzeit ein-/ausblenden',
         githubTitle: 'Dies ist die GitHub-Hostseite\nWechselt zur ImgBB-Hostseite',
-        ibbTitle: 'Dies ist die ImgBB-Hostseite\nWechselt zur GitHub-Hostseite',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Um 5-%-Schritte verkleinern',
@@ -3215,8 +3201,6 @@
         dateTimeTitle: 'Αριστερό κλικ 🠊 Εμφάνιση/Απόκρυψη δευτερολέπτων',
         digCalBtnTitle: 'Αριστερό κλικ 🠊 Εμφάνιση/Απόκρυψη ημερολογίου και ψηφιακής ώρας',
         githubTitle: 'Αυτός είναι ο ιστότοπος φιλοξενίας GitHub\nΕναλλαγή στον ιστότοπο φιλοξενίας ImgBB',
-        ibbTitle: 'Αυτός είναι ο ιστότοπος φιλοξενίας ImgBB\nΕναλλαγή στον ιστότοπο φιλοξενίας GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Ελάχ. 30 - Μέγ. 200',
         scalerBtnDownTitle: 'Σμίκρυνση κατά βήματα 5%',
@@ -3240,8 +3224,6 @@
         dateTimeTitle: 'Left-click 🠊 Show/Hide Seconds',
         digCalBtnTitle: 'Left-click 🠊 Show/Hide Calendar & Digital Time',
         githubTitle: 'This is the GitHub host site\nToggles to the ImgBB host site',
-        ibbTitle: 'This is the ImgBB host site\nToggles to the GitHub host site',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Scale Down In 5% Increments',
@@ -3265,8 +3247,6 @@
         dateTimeTitle: 'Clic izquierdo 🠊 Mostrar/Ocultar segundos',
         digCalBtnTitle: 'Clic izquierdo 🠊 Mostrar/Ocultar calendario y hora digital',
         githubTitle: 'Este es el sitio de alojamiento de GitHub\nCambia al sitio de alojamiento de ImgBB',
-        ibbTitle: 'Este es el sitio de alojamiento de ImgBB\nCambia al sitio de alojamiento de GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Mín. 30 - Máx. 200',
         scalerBtnDownTitle: 'Reducir en incrementos de 5 %',
@@ -3284,7 +3264,6 @@
         calBtnTitle: 'Mostrar/Ocultar contenedor de fecha y hora',
         changeLogoTitle: 'Clic izquierdo para cambiar logotipos',
         githubTitle: 'Este es el sitio host de GitHub\nCambia al sitio host de ImgBB',
-        ibbTitle: 'Este es el sitio host de ImgBB\nCambia al sitio host de GitHub',
         scalerBtnDownTitle: 'Reducir escala en incrementos de 5%',
         scalerBtnUpTitle: 'Aumentar escala en incrementos de 5%',
         secondHandImgTitle: 'Alternar entre movimiento suave y movimiento por segundos',
@@ -3305,8 +3284,6 @@
         dateTimeTitle: 'Vasen napsautus 🠊 Näytä/Piilota sekunnit',
         digCalBtnTitle: 'Vasen napsautus 🠊 Näytä/Piilota kalenteri ja digitaalinen aika',
         githubTitle: 'Tämä on GitHub-isännöintisivusto\nVaihtaa ImgBB-isännöintisivustoon',
-        ibbTitle: 'Tämä on ImgBB-isännöintisivusto\nVaihtaa GitHub-isännöintisivustoon',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Väh. 30 - Enint. 200',
         scalerBtnDownTitle: 'Pienennä 5 % askelin',
@@ -3330,8 +3307,6 @@
         dateTimeTitle: 'Clic gauche 🠊 Afficher/Masquer les secondes',
         digCalBtnTitle: 'Clic gauche 🠊 Afficher/Masquer calendrier et heure numérique',
         githubTitle: 'Ceci est le site d’hébergement GitHub\nBascule vers le site d’hébergement ImgBB',
-        ibbTitle: 'Ceci est le site d’hébergement ImgBB\nBascule vers le site d’hébergement GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Réduire par incréments de 5 %',
@@ -3351,7 +3326,6 @@
         changeLogoTitle: 'Clic gauche pour changer de logo',
         digCalBtnTitle: 'Clic gauche 🠊 Afficher/Masquer le calendrier et l’heure numérique',
         githubTitle: 'Ceci est le site hôte GitHub\nBascule vers le site hôte ImgBB',
-        ibbTitle: 'Ceci est le site hôte ImgBB\nBascule vers le site hôte GitHub',
         scalerBtnDownTitle: 'Réduire l’échelle par incréments de 5 %',
         scalerBtnUpTitle: 'Augmenter l’échelle par incréments de 5 %',
         secondHandImgTitle: 'Basculer entre le mouvement fluide et le mouvement par à-coups de la trotteuse',
@@ -3368,8 +3342,6 @@
         dateTimeTitle: 'לחיצה שמאלית 🠊 הצג/הסתר שניות',
         digCalBtnTitle: 'לחיצה שמאלית 🠊 הצג/הסתר לוח שנה ושעה דיגיטלית',
         githubTitle: 'זהו אתר האחסון של GitHub\nעובר לאתר האחסון של ImgBB',
-        ibbTitle: 'זהו אתר האחסון של ImgBB\nעובר לאתר האחסון של GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'מינ׳ 30 - מקס׳ 200',
         scalerBtnDownTitle: 'הקטן במרווחים של 5%',
@@ -3393,8 +3365,6 @@
         dateTimeTitle: 'बायाँ-क्लिक 🠊 सेकंड दिखाएँ/छिपाएँ',
         digCalBtnTitle: 'बायाँ-क्लिक 🠊 कैलेंडर और डिजिटल समय दिखाएँ/छिपाएँ',
         githubTitle: 'यह GitHub होस्ट साइट है\nImgBB होस्ट साइट पर स्विच करता है',
-        ibbTitle: 'यह ImgBB होस्ट साइट है\nGitHub होस्ट साइट पर स्विच करता है',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'न्यूनतम 30 - अधिकतम 200',
         scalerBtnDownTitle: '5% की वृद्धि में आकार घटाएँ',
@@ -3418,8 +3388,6 @@
         dateTimeTitle: 'Bal kattintás 🠊 Másodpercek megjelenítése/elrejtése',
         digCalBtnTitle: 'Bal kattintás 🠊 Naptár és digitális idő megjelenítése/elrejtése',
         githubTitle: 'Ez a GitHub tárhelyszolgáltató\nÁtvált a ImgBB tárhelyre',
-        ibbTitle: 'Ez az ImgBB tárhelyszolgáltató\nÁtvált a GitHub tárhelyre',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Kicsinyítés 5%-os lépésekben',
@@ -3443,8 +3411,6 @@
         dateTimeTitle: 'Clic sinistro 🠊 Mostra/Nascondi secondi',
         digCalBtnTitle: 'Clic sinistro 🠊 Mostra/Nascondi calendario e ora digitale',
         githubTitle: 'Questo è il sito host GitHub\nPassa al sito host ImgBB',
-        ibbTitle: 'Questo è il sito host ImgBB\nPassa al sito host GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Riduci la scala con incrementi del 5%',
@@ -3468,8 +3434,6 @@
         dateTimeTitle: '左クリック 🠊 秒を表示/非表示',
         digCalBtnTitle: '左クリック 🠊 カレンダーとデジタル時計を表示/非表示',
         githubTitle: '現在はGitHubホストサイトです\nImgBBホストサイトへ切り替えます',
-        ibbTitle: '現在はImgBBホストサイトです\nGitHubホストサイトへ切り替えます',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: '最小 30 - 最大 200',
         scalerBtnDownTitle: '5%刻みで縮小',
@@ -3493,8 +3457,6 @@
         dateTimeTitle: '왼쪽 클릭 🠊 초 표시/숨기기',
         digCalBtnTitle: '왼쪽 클릭 🠊 달력 및 디지털 시계 표시/숨기기',
         githubTitle: '현재 GitHub 호스트 사이트입니다\nImgBB 호스트 사이트로 전환합니다',
-        ibbTitle: '현재 ImgBB 호스트 사이트입니다\nGitHub 호스트 사이트로 전환합니다',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: '최소 30 - 최대 200',
         scalerBtnDownTitle: '5%씩 축소',
@@ -3518,8 +3480,6 @@
         dateTimeTitle: 'Linksklik 🠊 Seconden tonen/verbergen',
         digCalBtnTitle: 'Linksklik 🠊 Kalender en digitale tijd tonen/verbergen',
         githubTitle: 'Dit is de GitHub-hostsite\nSchakelt naar de ImgBB-hostsite',
-        ibbTitle: 'Dit is de ImgBB-hostsite\nSchakelt naar de GitHub-hostsite',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Verklein met stappen van 5%',
@@ -3543,8 +3503,6 @@
         dateTimeTitle: 'Venstreklikk 🠊 Vis/skjul sekunder',
         digCalBtnTitle: 'Venstreklikk 🠊 Vis/skjul kalender og digital klokke',
         githubTitle: 'Dette er GitHub-vertsnettstedet\nBytter til ImgBB-vertsnettstedet',
-        ibbTitle: 'Dette er ImgBB-vertsnettstedet\nBytter til GitHub-vertsnettstedet',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Maks. 200',
         scalerBtnDownTitle: 'Skaler ned i trinn på 5%',
@@ -3568,8 +3526,6 @@
         dateTimeTitle: 'Kliknij lewym 🠊 Pokaż/Ukryj sekundy',
         digCalBtnTitle: 'Kliknij lewym 🠊 Pokaż/Ukryj kalendarz i zegar cyfrowy',
         githubTitle: 'To jest serwis GitHub\nPrzełącza na serwis ImgBB',
-        ibbTitle: 'To jest serwis ImgBB\nPrzełącza na serwis GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Maks. 200',
         scalerBtnDownTitle: 'Zmniejsz skalę o 5%',
@@ -3593,8 +3549,6 @@
         dateTimeTitle: 'Clique com o Botão Esquerdo 🠊 Mostrar/Ocultar Segundos',
         digCalBtnTitle: 'Clique com o Botão Esquerdo 🠊 Mostrar/Ocultar Calendário e Hora Digital',
         githubTitle: 'Este é o servidor GitHub\nAlterna para o servidor ImgBB',
-        ibbTitle: 'Este é o servidor ImgBB\nAlterna para o servidor GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Mín. 30 - Máx. 200',
         scalerBtnDownTitle: 'Reduzir Escala em Incrementos de 5%',
@@ -3617,7 +3571,6 @@
         dateTimeTitle: 'Clique com o botão esquerdo 🠊 Mostrar/Ocultar os segundos',
         digCalBtnTitle: 'Clique com o botão esquerdo 🠊 Mostrar/Ocultar o calendário e a hora digital',
         githubTitle: 'Este é o site de alojamento GitHub\nAlterna para o site de alojamento ImgBB',
-        ibbTitle: 'Este é o site de alojamento ImgBB\nAlterna para o site de alojamento GitHub',
         scalerBtnDownTitle: 'Reduzir a escala em incrementos de 5%',
         scalerBtnUpTitle: 'Aumentar a escala em incrementos de 5%',
         scalerResetTitle: 'Repor para 100%',
@@ -3639,8 +3592,6 @@
         dateTimeTitle: 'Clic Stânga 🠊 Afișează/Ascunde Secundele',
         digCalBtnTitle: 'Clic Stânga 🠊 Afișează/Ascunde Calendarul și Ora Digitală',
         githubTitle: 'Acesta este serverul GitHub\nComută la serverul ImgBB',
-        ibbTitle: 'Acesta este serverul ImgBB\nComută la serverul GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Micșorează Scara în Pași de 5%',
@@ -3664,8 +3615,6 @@
         dateTimeTitle: 'Щелкните Левой Кнопкой 🠊 Показать/Скрыть Секунды',
         digCalBtnTitle: 'Щелкните Левой Кнопкой 🠊 Показать/Скрыть Календарь и Цифровое Время',
         githubTitle: 'Это сервер GitHub\nПереключает на сервер ImgBB',
-        ibbTitle: 'Это сервер ImgBB\nПереключает на сервер GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Мин. 30 - Макс. 200',
         scalerBtnDownTitle: 'Уменьшить Масштаб с Шагом 5%',
@@ -3689,8 +3638,6 @@
         dateTimeTitle: 'Kliknutie Ľavým Tlačidlom 🠊 Zobraziť/Skryť Sekundy',
         digCalBtnTitle: 'Kliknutie Ľavým Tlačidlom 🠊 Zobraziť/Skryť Kalendár a Digitálny Čas',
         githubTitle: 'Toto je server GitHub\nPrepne na server ImgBB',
-        ibbTitle: 'Toto je server ImgBB\nPrepne na server GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Zmenšiť Mierku po 5%',
@@ -3714,8 +3661,6 @@
         dateTimeTitle: 'Vänsterklick 🠊 Visa/Dölj Sekunder',
         digCalBtnTitle: 'Vänsterklick 🠊 Visa/Dölj Kalender och Digital Tid',
         githubTitle: 'Detta är GitHub-servern\nVäxlar till ImgBB-servern',
-        ibbTitle: 'Detta är ImgBB-servern\nVäxlar till GitHub-servern',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Max. 200',
         scalerBtnDownTitle: 'Minska Skalan i Steg om 5%',
@@ -3739,8 +3684,6 @@
         dateTimeTitle: 'Sol Tıklayın 🠊 Saniyeleri Göster/Gizle',
         digCalBtnTitle: 'Sol Tıklayın 🠊 Takvim ve Dijital Saati Göster/Gizle',
         githubTitle: 'Bu GitHub sunucusudur\nImgBB sunucusuna geçer',
-        ibbTitle: 'Bu ImgBB sunucusudur\nGitHub sunucusuna geçer',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Min. 30 - Maks. 200',
         scalerBtnDownTitle: '%5 Artışlarla Küçült',
@@ -3764,8 +3707,6 @@
         dateTimeTitle: 'Клацніть Лівою Кнопкою 🠊 Показати/Приховати Секунди',
         digCalBtnTitle: 'Клацніть Лівою Кнопкою 🠊 Показати/Приховати Календар і Цифровий Час',
         githubTitle: 'Це сервер GitHub\nПеремикає на сервер ImgBB',
-        ibbTitle: 'Це сервер ImgBB\nПеремикає на сервер GitHub',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: 'Мін. 30 - Макс. 200',
         scalerBtnDownTitle: 'Зменшити Масштаб із Кроком 5%',
@@ -3789,8 +3730,6 @@
         dateTimeTitle: '左键单击 🠊 显示/隐藏秒',
         digCalBtnTitle: '左键单击 🠊 显示/隐藏日历和数字时间',
         githubTitle: '这是 GitHub 服务器\n切换到 ImgBB 服务器',
-        ibbTitle: '这是 ImgBB 服务器\n切换到 GitHub 服务器',
-        inputLogoTitle: '0 - 17',
         inputThemerTitle: '0 - 52',
         percentageDisplayTitle: '最小 30 - 最大 200',
         scalerBtnDownTitle: '按 5% 递减缩放',
@@ -3810,7 +3749,6 @@
         changeWallpaperTitle: '左鍵單擊以切換桌布',
         digCalBtnTitle: '左鍵單擊 🠊 顯示/隱藏日曆和數位時間',
         githubTitle: '這是 GitHub 伺服器\n切換到 ImgBB 伺服器',
-        ibbTitle: '這是 ImgBB 伺服器\n切換到 GitHub 伺服器',
         scalerBtnDownTitle: '按 5% 遞減縮放',
         scalerBtnUpTitle: '按 5% 遞增縮放',
         scalerResetTitle: '重設為 100%',
@@ -3838,11 +3776,10 @@
       clock32: 'data:image/png;base64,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',
       clock74: 'data:image/png;base64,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',
       face74: 'data:image/png;base64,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',
-      folder32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABXklEQVR4AeyUv0oDQRDGP4MIPoKtWliINvoGIqKdQvABBA3aKGqpiVqLXZCkEmxjF8QXsFBSBIUEjkBIkzpNIAn5MxcWNnvHbW4zVyTscXO7Ozs7349v4WJgfJz8ck8XqhwbAAmrzf3Wah0LgNrUT1jOyfUTA8jNZBHdXJxzAWhhGjqhoH3SjNEnqCjqPdeBqEWC+lsA64B1wDpgHZhOB+YXFnv0fy+UNvGQuUb85hW7p+84vMzg9uUOn987tO2J1f20J2fkQKfVnDtJJRG/OsPbxwoK/11Uag0Uyx3kvpZw8XiEvUR2RMxPnAqMAH7/tpG9T8LJJ3B8UKQ+nnCqbQhRMXqKBgkjgK31n8HR4ft0nnZBNtbqw4TyDRKnUiMAOqhG7jnlgqh53ZoNQAjRtYj5OCM7AImGgYgEQHfvBCmCHSCMOEGwAoQVZwegu9cFicrB6oDceNz57APonOgDAAD//wa+kmcAAAAGSURBVAMAMVSmoczM+tcAAAAASUVORK5CYII=',
+      folder32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABaElEQVR4AeyUvUoDQRDH/yqCr2CrKSxEG30DEYmdQvABBA3aKGqpiVqLXZCkEmxjF8QXsFBSBAWFIyA21lZC/GKW7LFO4u2umRACezC3Ox87/9/Nwg2ix48oQFQZ+7YZ/14xABLmzdv5vE4EgDdtJ2zGzPqOAcxmpohtr8/9AqCgr9mEkvKkFQOQk1TcrVwM0C0BW98AECYQJhAm0H8TGBoeUT+36uM0Dos7yOyeYX7tAktbReyd7uPqZk7l+SuVLvCQ8r0n8Nl4x2o+h8z2Os4vx1F9+EL95Q21pw+Ur0exebSMhWxJNdevv8Qp7w1wdz+L0kEOUSWLlcUa9Wix6LkBLarXlqJmwBtgZvK2eRQ43igokKmJ1zhmbmziVOsNQIe4lU/yCoTHXXwRAC1E16L3rqsoAIn6QogDuNw7gWoTBfAVJwgxgP+IiwLQ3duMBLmJTYA3dvUDQDyBVLo+4Do2n7qkWtL8AQAA//9fMb6lAAAABklEQVQDABy8otUKYXwNAAAAAElFTkSuQmCC',
       github32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAClElEQVR4AcxXS27UUBCs9o4tXAPChk2ARS7BXIBECIRCIoRgAQdACJDYIi5ALjHhz4kiITJO1XvuUfvFnng+jhJ1zev36apy254kFfzn4fQBdqf1pUBajW42sDf9AMNX3LwOwW7fALY2i8TZ8CctadJEBbmpcShhzlPUpzUwI9JsMx+16CoDBBmRJrUr+JV36cjE/i1AUL4KVCvEWmnJBLUr5dcM6AIOtlDTuqBciOc0j+jaU62gc3FfubSTgZN/M5zDsyyuQ4JIhBOuOzSP8HWNvq5aQXOtRx2tJwNKhkJEjrLG1zWWe33zbIBtZq/RQl/FuutRi1zZQHxAPOfmKOH8GinQGGA2K8DpKBF1KNAY4EsqRxHcHCUKjWwg3hfPR1EnqfNr5DQbiG1R/uYOn0d2hQc2GentIDekIZC8MUCxojXcGy9ciwpXxIDuRwSdjRquRZHcASateP0XZvwF0Vpcf2JGTnJHpmzgP5+BEq/+bNSEGcXJiahDJ9mAt6QcX/7eiAkzipOLr9a5r/tsQK9EibfbSK/Li/VMmFGcHImr1Jh3wF8LH99t0yxvC8f0l9HzXyt1wozirE0czh3HTgPv72ZxbqYvDs4TweHPpUyYUZw1qTaKxpwa+RbwYuE4aAslEx/vAUTKWXRRmFGcPHNO5y5HEmUD0ZXy/R+tq5WwwPPDQzwXgWzdBlT49HvLBM8OjmT2030+xLxkcfWBjP0GVPTk28omyL2EARrtvV+Pswkz3tfEusTHIl7tkWpxB9QF4dExQJgtaUK1izDYgJOwIEZzEWkp5mlBH17XN/JMxdZPCAzC7hS2dzxH1ZPrDP/JHcI5qfBl5wiGI5q53JAmtfMz8HlHXZiM4aCTs8YE0gRwBgAA//8vS1YNAAAABklEQVQDAO6zxt0iGMONAAAAAElFTkSuQmCC',
       hand32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADUUlEQVR4AaxVW27TQBQ941RWf6BxygcUCdoC7YraD7qLLgTWwAcg0V+6hrIHPhCoCCEV0qotbRLbwzkTO/Vj4tiByMeee+c+jq/v3ARY4vf7XWhzLOFeculMYPg+/BA920YOyaWIHYXOBKzFXjFHVS7utVm3ItCm3G1sfIQWElCJ+9tbELT2BZE+2t1B9HwTWvts5ukWEiiWeO3Fbqn8edD+zs5MX7TP95ueXgLVchpjYAyRTPyxkhQQrDec3yfT1jxUQpVS0Dqza370GEZotvLu0rOsL5awv/V0Vtqy1f+TagSWCj2OAWEJ544EjD+Fogj+3Ubtkm6NMTtt+gmkFhBahrKJhdDSvGTmJWDZiULJskEwqz0I80x0mnS0f70Na03tJTAv0DJ6Je5vDPaiR2sIgvL/iOJ5CZg0gSCDXqnv+GmkrGLCQSRU9EoePR7A2gSWcVjYlhVIx+wBIolxb/MJwzIBCJO6v2EqZpf+lskWDkyE7OeSb6w7yXJKCk6o3IKKPBXp4EZrMoKxTBxzBBMuiJJUIL0AElYAl1xvLtKsZsDaX/y8xODlmHWQxR38BO72O62GX787e5XdLbLb8McFPwP2M7H08BOwnGwOevtbfo6Rg9EbeqB+Of/yzQXuP7zvnrpZ2ubJ1w/GR9JV4SWQMrmgANA/YEoiQkIy/CyoIH9zJTfGwLKHBJXdWPt6XnKR8RLQRlsMT8+cqUveW3Hr4i06mBwW5eraSyDgZBPArrc8O2AjCW6tptSUJHzJZWPoL1ST+WQvARvfQDCjPzATnoDJDUCYET/BLdfUQ2DE6EEIE1M/ugIIt07pQ3BqfKZJ4+Ul0OhR2IwGqwWpvByejRFY+7GsrUteAoZlFsB5YNNbWDbiFGOADQr0GEngIw2o4qSLiZndhBvgFDAnbtFw8xIAh45DMmbwCVthOpqNBlDKI5pcA0KaHU+lEtgrlr4Ccx43dT/33VUjYHhs3M4/3C4uV8DefdMmRI1ACnMyvA4/5c4BPwc4UKbgJ+AbuuqUnqxETNAuS77f5u2Vo0ZAjsz5qkhChndIuayCKl7Dq1Bv3jo5XVAjIOWMxFV4KnkRlFhg2TslV1wvAW04EhaH59fhkYI3gfbH85Jzr/H6CwAA//+awg9tAAAABklEQVQDAIAsDJVGvEoWAAAAAElFTkSuQmCC',
       hourglass32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABHElEQVR4AeyVMQ7CMAxFAxITMysciOOwMjJwFo7CLWBFbHQCqehVihRFcWxLUZWhlX7r2N/fv+7QdRCuz+00toIwYkqLBqbqDLd+DbyP19AKtUX2u4Ga65a1ZQP9buCw3axafGtNp7qB2Lx/nYMXmI/9xBKqBmhC5Lm7EJoBnz5Lg2oAEcQQJdYAD77Gi3WTAciIIk4sgTo8qV7Kmw3QjDhDiHOQp57ntbPLAGIMYRhxBGfy8ex5ug14xC3cxYB7A4/hO5ZWK+VL3DTnMqAN0erp4BibDVjFrTyXAa+oh69uwCMW34qnta9qwCrCwBIs/aIBS3NpaJ7TdEQD2v8/HeThpn3EogGKc6BfA8P9F1qhtsl+N1Bz7alp3D8AAAD//86YKMgAAAAGSURBVAMAIwACgNtrihwAAAAASUVORK5CYII=',
-      ibb32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADG0lEQVR4AbxVy2oVQRCt09kYl36Jioi6yk8kP+BKERFEEUFEslFEiFmqX5DgT8QHgq7if7gNqLntOTXdc2t6bqKT3Hip6q46daaqpno6SRZ+q1v766uv97Ntfz8TVW7VCCWtb2B1e3/HYDsHgFEix31hU3WQhI5yG2t4LfoSb8CBbOtOIJozl5kW7hT5J1E+OhKvwVpek9HkIyFwoIJRVTH6J7VZpJXaxIWtrzeTRuKEGVcVrdr6FZ+6HyoRczeiJn6kc+/Swe9sUo+LW1VAtU+7/2KCIzTZSUe7pOeStSN9cNGs1chpY/JjvLUVbzVw0mgCHH0moSpdc87DS2ZSAjWmnW4XbycirpQE8arSHfDZACEekVWlOxLFCA6S0O9F8VYZ/Bc+G+B9j93zwZEoThAA17kAxVe8VdKAEqctAYofuGn0DZAJwIBO6ZpzNr+5OVqE88icE3fhIzIB4YGX+tHXEZIzkGcsrNiTKwO4d4RXFa+qsJ4UDOFVVxL/F9RxPGUBKbmDs6vxgnNzAcCXzr06qOen8B9fDg0ww6AwfZeQ0P2yiFtM33p/Ij/xFbozZhoAXBvReW1ebUAbfiMWfhP5qf8GQg6ZQGlGZ0qgf0PaQInRHslEPhso15CZYhG6Zo++mP8RcqdZFGsgd3UEbjTLEfwUj6B5xDz2/NoIdmBJePJkL677VhegjPgv44wTA8ozTDIF7xpoHqLbycthYx14zHr/8zHBBaFbe7yGzdtXWnyLisU9xoHy9q9uRMrAXsgnwycQg8R49NmvWbW1S4FSSE5RoGD3PjkScwEl5pFuAQpW+N4AUMCO0xeXC8xjSl51ELv70eptAabxk/EcajIA8+J3PphJGQQ6HBjuDHUcXT3pVD4T+ATs9p6NVAmli2IREydqjC2yI7dvgMZAMr3/oSzjE8CMFz4WjF2esZ3scLaRM7qP6KyK8U0XSs4byd6svecXvOuE2ECcyGntQyXwCvNllndZe1dHMLO3axveROIkfh7MScuyVpg35lJx1SSmBrhRBHAkdu688S7aUn4rMGuLq4ZqlQJ/AAAA//8esBHrAAAABklEQVQDAGVLrsRq2JmwAAAAAElFTkSuQmCC',
 	     logo32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABz0lEQVR4AcxXQU7DMBAcp3DjNXCCIxIgfsWLOMABceEIb4CXIEplZjbeZkmTCgnVTuWJx7OT7mbtRtABSNDnHBk1oZxEhzusLPEpgJrQwzJlh2escUamPtSEcrIIbQGztxt9AZkFtADT9gVsyFqAaRdSwDdLaQGm7TuwJmsBpl1IAV8spQWYtsuvGfmev8GZM6BYBCZ8Me78l4/b67rPfP0xPdBvgShNJoY5P7AwxtJtgkAK0/Z45BOiLz9OfE/RhgJGT5afyk1XCf40SZxVWIx+m7k2nWv3aXZtymMx3qfuDwWMX0Q02Ninm4GXsSeuGbYRNXETEbagCP+Z8gvPU8BfvmvowCftEVzaWPEawaUNaUZ4ESfU2nSdKJRBrTBAPKIEhgKKsDOpXRFukBa51oLOQtQjV9xR9NkC0mUyi9pqhBfnHvPZdVp2xpTH/ekiDWdAJ9IBfbgdMojqBkHcNMZQYGsGFHdw2Y8Zj4J+XyeifYvACS0FURePMefSp+BxzeO4NGYpHTgibQGm7c9APJ01+XIKaNF+5dx2QIsW2BZQc99jruUUoN9CC2w7oLduC1gBNzjGO5n+/qgJ5XxD0n/HG5Dgg0UcALPfq5wAfgAAAP//1lj9fQAAAAZJREFUAwANpROAF+zuigAAAABJRU5ErkJggg==',
       myImg32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAER0lEQVR4AbyWy2tcVRzHv/fcR2cmbRo0owWTNpIqFFyIbmtFEC0isUoTQ1tjx1ZiF+LC9z/Q+li56kYUXKYbceMLUaFiqhCEJHSr6MZlpWbmPuYef987OTdnjnOTFJIO93t/5/xen9+cuZmJwvrrj48vTC9fPKWXL57Wy5fO6JX3XtAr71NzevWDF/Xqh2d3TGStY1EM8OcnFxZu/H1jwTh325JFJjmK0ySd9nRcD/DvXYd7aootNYmbozsrssgkW3keFgLfR+2e+3Dt0XdEb4vewuKxN7H4iNEbWDz6+o6JLDLJVkEQgFJ+wBPZliL8g4eSjzC1dqIQ1/Rtq1iSyCKTUr6AA5GvisdBwptfBB1fm8PR9ruYSL8pxDV9jG1e3Yv6SqFgClcFypeNDyV2ulHHVq8Hkk8LqJvHYRhz/e6eDLL4EZCt5CVwhchTRS4TikXFbSz7viICbBZjkelNluH2qBKN5IkQU1wmsdjs0M30fGqpJW/WK7uWA4S655NPolg8V/Fx/BU8VsQH3apiBm5qDIv7cgBuqLzLO+CLcQvFhZWohd/DJ7jsE32M9TllY/fguxdX36X6dgM2dgOGEwzjq8ZnuFq/BEIpruljjDlGbq3x21bZm6q124igpeg1fNH4vBDX9Nn1bs2gd8/8bQ3ARLchfVW6ldxygHRAN3dqu3FXHloju9TOMX63j80qB4i1dDQVYk2RseIqLgPwPcCoCMjNxGRZXm49AzZrYwBsDOAWuXsDinkE7CgyPlmWl1tnArHFKgcwwaoi10/gmX0N0FKm3lg33/hdWw6Q6xxbFW0VN823yiPL5JYDZDo2vk3tVs3tuCe/eoOa2axygFxnfblq/cepz7m+IaRK6ymF0bmG53nF2r7ZrHIAO4Fr+5i43y1VDrBbQLfvLg+goZ3vl8oBct11Y7D+XPtiT44qnJsM/yf6+xIrNjarPIE8t78ge5VH9npg07kxH/MTG5oQ/x753a4jA9UQS92/X+PVSa/Q7JiHYzLoeE0eQs1+YmlENqscoGsN8PBwgJMHanhwJMJoLYSW/1I68GGrLfs2AnQ8H20Rra3heogjd+zB0xMNzB4ewsGhEgWbpZIsRZJSscwGTDXrOFSP5PQ9ZFoVSqAQy9oWB1gTH21Hhul4gQyzoUT2iQye+gH2NUIcnxzB4+NDBSNJ4x5T2CqTWyrKswTPNBuSoMCnIYeHrvaQis1yWiXrDSUCjxGCpxDLCWQyZJ8Enos/l++TXCxP8d7mMGYP7gdZZJItA3RnuGl2csxfj/DK9RDzqxFeXolwfjnCud9CtJZCnP3F71Prmo/Wzx5aPynMXfVxytHzPwInf8jx7HcZTnybYOrrNqa+vInTv+Ygi8ws686oQ+cvXwmi2pWR2l5597fnIotMshWR4y9dnkm78Uw3uBuDlIcHoKNbU+Y3kaomUk+sN4rEuxOJ7oksMsn+DwAA///MBrf6AAAABklEQVQDAM6oN11yRnP+AAAAAElFTkSuQmCC',
       nocalendar32: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB80lEQVR4AbyXsU7DMBCGL5kYEAOPwchc1GxIDCwgRkAgFp6BsW+BQMCIYGFAYktFBxY68CAMwMAW/Me9Nsb2xU7dVjmfc79z9+V0HZKT+lVEFUxt66ssS3Vbb60ltZarSurSddSm4gLstaJXjrHXUb1yjL2O6pVj7HVUr3UH9Fav/aLQmyWteUakLjJ+U4jBuKKmNU8149jHapPzdQeywXhyO3NTiFko7W4CnddvqFK7IKqLTaWYVzFaMwONu2hNQdQd4ByhEHw+hTcAkFCC4Ddkj/NsHGPPcXiOsUeMzQKAIEFAT2lOABRYFkRe9r7o+3zDaT+fv2AxDIPpOx8bR21vB7iqC2J1fYXluX0rACosEiIIIATi4fGedna3CR7nm4aYTwsGQEKpE9e3V/Q6GhI8zjYNMZ8WBYCkPoiTo1Pa6vUJHueahphPiwZAYhfE8dkhPT+90P7eAY4YhphP6wSA7C6ILv+OzgCpICwAaWJdWkgnXM/hBWAWgDSxPq0NwvecE0CaWEm7ubxDPsN4JqTnrA5IE9um+TohPWcBGK/Q4cYH4UuVHACFYiAsAGliY7RQCAtAmthYLQTCApAmtovWBmEBSBPbVZMgLAAM0SLMBYGPn7woiuz9420RNa2cLoi6AwwBkNT2P9+wLKdg6qM0+wMAAP//7kyDNAAAAAZJREFUAwBWM7DxUFYM6wAAAABJRU5ErkJggg==',
