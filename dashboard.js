@@ -153,7 +153,6 @@
     });
   };
 
-  // ---- DOM helpers ----
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const SVG_TAGS = new Set([
     'circle', 'defs', 'g', 'image', 'line', 'linearGradient', 'path', 'polygon', 'radialGradient', 'rect', 'stop', 'svg', 'text', 'title'
@@ -277,27 +276,8 @@
     let defaultView = !!Settings.get('searchDefaultView', false);
     document.documentElement.toggleAttribute('data-default-view', defaultView);
 
-    const setWhite = (on) => {
-      const els = new Set([
-        document.documentElement,
-        document.body,
-        ...document.querySelectorAll(STRING_HTML.search),
-      ]);
-      els.forEach((el) => {
-        if (!el) return;
-        if (on) {
-          el.style.setProperty('background', '#fff', 'important');
-          el.style.setProperty('background-image', 'none', 'important');
-        } else {
-          el.style.removeProperty('background');
-          el.style.removeProperty('background-image');
-        }
-      });
-    };
-
     const apply = () => {
       rootStyle.setProperty('--search-results-bg-brightness', opacity / 100);
-      setWhite(!defaultView && opacity === MIN);
       Settings.set('searchResultsBgOpacity', opacity);
       const btn = $id('brightnessBtn');
       if (btn) btn.textContent = 'BG Brightness ' + (100 - opacity) + '%';
@@ -2155,7 +2135,6 @@
       if (ready) lastTextKey = key;
     };
 
-    // ---- controls panel ----
     const panelRect = $el('rect', {
       id: 'controlsPanel', className: 'controls-panel', x: 19, y: 105, width: 63, height: 12, rx: 2,
       fill: 'url(#panelGradient)', stroke: '#555', 'stroke-width': .6,
@@ -2413,7 +2392,6 @@
       id: 'downLogo', className: 'button logo', textContent: localizedString.downLogoText,
       title: localizedTitle.changeLogoTitle, onclick: e => logoClick(e.target.id),
     });
-    // ---- scaler container ----
     const scalerContainer = $el('div', { id: 'scalerContainer' });
     let currentPercent = clampPercent(Settings.get('clockSizePercent', 100));
     const setClockPercentage = (percent, syncInput = true) => {
