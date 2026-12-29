@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Google Homepage Dashboard
 // @namespace    srazzano
-// @version      2.8.29
+// @version      2.8.30
 // @description  Google with centered logo, wallpaper, date/digital time, resizable analog clock + draggable containers
 // @author       Sonny Razzano a.k.a. srazzano
 // @license      MIT
@@ -30,6 +30,7 @@
 // @grant        GM_registerMenuCommand
 // @grant        GM_xmlhttpRequest
 // @connect      www.bing.com
+// @connect      fd.api.iris.microsoft.com
 // @sandbox      JavaScript
 // @noframes
 // @downloadURL  https://update.greasyfork.org/scripts/593080/Google%20Homepage%20Dashboard.user.js
@@ -127,11 +128,12 @@
     url(num) { return `${this.github}${num}.jpg`; }
   };
 
-  const isCustomHost = () => ['bing', 'file'].includes(Settings.get('wallpaperHost', 'github'));
+  const isCustomHost = () => ['bing', 'spotlight', 'file'].includes(Settings.get('wallpaperHost', 'github'));
 
   const getWallpaperUrl = () => {
     const host = Settings.get('wallpaperHost', 'github');
     if (host === 'bing') return Settings.get('bingUrl', '');
+    if (host === 'spotlight') return getSpotlightImage()?.url ?? '';
     if (host === 'file') return Settings.get('wallpaperData', '');
     const num = getCurrentWallpaperNumber();
     return num ? WALLPAPERS.url(num) : '';
@@ -150,6 +152,46 @@
         Settings.set('bingUrl', 'https://www.bing.com' + path);
         done?.();
       }
+    });
+  };
+
+  const SPOTLIGHT_API = 'https://fd.api.iris.microsoft.com/v4/api/selection' +
+    '?placement=88000820&bcnt=4&country=US&locale=en-US&fmt=json';
+  let spotlightBusy = false;
+
+  const getSpotlightImage = () => {
+    const images = Settings.get('spotlightImages', []);
+    return images.length ? images[Settings.get('spotlightIndex', 0) % images.length] : null;
+  };
+
+  const refreshSpotlight = (done) => {
+    if (spotlightBusy || Date.now() - Settings.get('spotlightChecked', 0) < 12 * 3600000) return;
+    spotlightBusy = true;
+    const fail = () => {
+      spotlightBusy = false;
+      console.warn('[Dashboard] Spotlight fetch failed');
+    };
+    GM_xmlhttpRequest({
+      method: 'GET',
+      url: SPOTLIGHT_API,
+      timeout: 10000,
+      onload: (r) => {
+        try {
+          const images = JSON.parse(r.responseText).batchrsp.items
+            .map(entry => JSON.parse(entry.item).ad) // each item is a JSON string
+            .filter(ad => ad?.landscapeImage?.asset)
+            .map(ad => ({ url: ad.landscapeImage.asset, title: ad.title || '' }));
+          if (!images.length) return fail();
+          spotlightBusy = false;
+          Settings.set('spotlightImages', images);
+          Settings.set('spotlightChecked', Date.now());
+          done?.();
+        } catch {
+          fail();
+        }
+      },
+      onerror: fail,
+      ontimeout: fail
     });
   };
 
@@ -359,6 +401,7 @@
     };
     paintSearchWallpaper();
     if (Settings.get('wallpaperHost') === 'bing') refreshBing(paintSearchWallpaper);
+    if (Settings.get('wallpaperHost') === 'spotlight') refreshSpotlight(paintSearchWallpaper);
 
     GM_addStyle(`
       ${STRING_HTML.searchBase} * {
@@ -744,6 +787,7 @@
   const WALLPAPER_SITES = [
     { host: 'github', icon: ICONS.github32, title: localizedTitle.githubTitle.split('\n')[0] },
     { host: 'bing', icon: ICONS.bingImg32, title: 'Bing daily wallpaper' },
+    { host: 'spotlight', icon: emojiIcon('🔦'), title: 'Windows Spotlight' },
     { host: 'file', icon: ICONS.myImg32, title: 'My image' },
   ];
 
@@ -1263,7 +1307,8 @@
       filter: drop-shadow(0px 0px 3px #000);
       opacity: 1;
     }
-    #pickWallpaperBtn {
+    #pickWallpaperBtn,
+    #spotlightBtn {
       background: none;
       border: none;
       cursor: pointer;
@@ -1777,11 +1822,37 @@
     const paint = () => {
       const image = getWallpaperUrl();
       setWallpaperCss(image ? `body { background: url('${image}') no-repeat center center / cover fixed !important; }` : '');
+      updateSpotlightTitle();
     };
     paint();
     if (Settings.get('wallpaperHost') === 'bing') refreshBing(paint);
+    if (Settings.get('wallpaperHost') === 'spotlight') refreshSpotlight(paint);
     const inp = $id('inputThemer');
     if (inp) inp.value = getCurrentWallpaperNumber();
+  };
+
+  const updateSpotlightTitle = () => {
+    const btn = $id('spotlightBtn');
+    if (!btn) return;
+    const active = Settings.get('wallpaperHost') === 'spotlight';
+    const name = getSpotlightImage()?.title;
+    btn.title = !active ? 'Use Windows Spotlight wallpaper'
+      : name ? `${name}\nClick for the next image` : 'Windows Spotlight';
+  };
+
+  const spotlightClick = () => {
+    if (Settings.get('wallpaperHost') === 'spotlight') {
+      const count = Settings.get('spotlightImages', []).length;
+      const next = count ? (Settings.get('spotlightIndex', 0) + 1) % count : 0;
+      Settings.set('spotlightIndex', next);
+      if (next === 0) Settings.set('spotlightChecked', 0); // end of batch: ask for a new one
+    } else {
+      Settings.set('wallpaperHost', 'spotlight');
+      const site = WALLPAPER_SITES.find(s => s.host === 'spotlight');
+      Object.assign($id('hostImg'), { src: site.icon, title: site.title });
+    }
+    applyCurrentWallpaper();
+    updateWallpaperControls();
   };
 
   const pickWallpaper = () => {
@@ -2495,7 +2566,10 @@
       id: 'pickWallpaperImg', className: 'image',
       src: ICONS.folder32,
     }));
-    controlContainer.append(agrip, hostToggler, pickBtn, wallpaperToggler, buttonThemer, inputThemer, downThemer, spacer1, buttonLogo, inputLogo, downLogo);
+    const spotlightBtn = $el('button', {
+      id: 'spotlightBtn', className: 'button', onclick: spotlightClick,
+    }, $el('img', { className: 'image', src: emojiIcon('🔦') }));
+    controlContainer.append(agrip, hostToggler, pickBtn, spotlightBtn, wallpaperToggler, buttonThemer, inputThemer, downThemer, spacer1, buttonLogo, inputLogo, downLogo);
     makeDraggable(controlContainer, 'controlContainer', '#controlGrip');
     restorePosition(controlContainer, 'controlContainer');
     BODY.prepend(controlContainer);
@@ -2538,6 +2612,7 @@
     scheduleWallpaperUpdate();
     applyLogo(Settings.get('logoImageNum', 1));
     applyControlContainer();
+    updateSpotlightTitle();
     applyLogoView();
     updateWallpaperControls();
     applyDateTime();
